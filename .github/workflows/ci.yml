@@ -1,0 +1,52 @@
+name: RFL Download Selector CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Restore & Build Solution
+        run: dotnet build RFL.DownloadSelector.sln -c Release
+
+      - name: Run Automated Tests
+        run: dotnet test RFL.DownloadSelector.sln -c Release --no-build --verbosity normal
+
+      - name: Validate Chrome Extension (MV3)
+        shell: pwsh
+        run: |
+          node -c extension/service-worker.js
+          node -c extension/content.js
+          node -c extension/chooser.js
+          node -c extension/popup.js
+          node -c extension/diagnostics.js
+          node -e "const m = JSON.parse(require('fs').readFileSync('extension/manifest.json', 'utf8')); if (m.manifest_version !== 3) process.exit(1); console.log('Manifest V3 OK:', m.version);"
+
+      - name: Package Portable Distribution
+        shell: pwsh
+        run: .\scripts\build.ps1 -Configuration Release -SkipTests -SkipInstaller
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RFL-Download-Selector-Portable
+          path: dist/*.zip

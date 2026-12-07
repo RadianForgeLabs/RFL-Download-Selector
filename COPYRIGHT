@@ -1,0 +1,22 @@
+Copyright (c) 2026 RADIANFORGELABS / RFL Studios
+
+Product: RFL Download Selector
+Division: RFL Studios (RADIANFORGELABS)
+License: GNU General Public License v3.0 only (SPDX-License-Identifier: GPL-3.0-only)
+
+Original source code, documentation, UI definitions, build scripts, and packaging
+assets in this repository are Copyright (c) 2026 RADIANFORGELABS / RFL Studios,
+and are licensed under the terms of the GNU General Public License, version 3 only.
+See the LICENSE file in the repository root for the full license text.
+
+Product Distinction Notice:
+"RFL Download Selector" is a browser-to-download-manager routing product developed by
+RFL Studios. It is distinct from "RFL Downloader".
+
+Third-Party & External Software Ownership:
+- Free Download Manager (FDM) is proprietary software owned by Softdeluxe / FreeDownloadManager.ORG.
+- Internet Download Manager (IDM) is proprietary software owned by Tonec Inc.
+- Google Chrome and Chromium extension APIs are owned by Google LLC.
+- yt-dlp and FFmpeg remain independent external tools governed by their own licenses.
+RFL does not claim ownership over third-party tools, nor does RFL's GPL-3.0-only license
+relicense external independently installed software. See THIRD-PARTY-NOTICES.md.

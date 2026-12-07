@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Blue & White Fluent Theme -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F4F7FB" />
+    <SolidColorBrush x:Key="NavBackgroundBrush" Color="#EBF0F7" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardSubtleBrush" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#D8E0EB" />
+    <SolidColorBrush x:Key="BorderHoverBrush" Color="#B6C4D6" />
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="#EEF3F9" />
+    <SolidColorBrush x:Key="ComboPopupBgBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#C2CDD9" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#475569" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#64748B" />
+    <SolidColorBrush x:Key="AccentBlueBrush" Color="#0067C0" />
+    <SolidColorBrush x:Key="AccentBlueHoverBrush" Color="#005A9E" />
+    <SolidColorBrush x:Key="AccentBlueSubtleBrush" Color="#E6F1FA" />
+    <SolidColorBrush x:Key="SuccessBgBrush" Color="#DCFCE7" />
+    <SolidColorBrush x:Key="SuccessFgBrush" Color="#166534" />
+    <SolidColorBrush x:Key="WarningBgBrush" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="WarningFgBrush" Color="#92400E" />
+    <SolidColorBrush x:Key="ErrorBgBrush" Color="#FEE2E2" />
+    <SolidColorBrush x:Key="ErrorFgBrush" Color="#991B1B" />
+    <SolidColorBrush x:Key="NavSelectedBgBrush" Color="#DFECFA" />
+    <SolidColorBrush x:Key="InputBgBrush" Color="#FFFFFF" />
+</ResourceDictionary>

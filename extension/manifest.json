@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "RFL Download Selector",
+  "version": "1.0.0",
+  "description": "Route browser downloads between Free Download Manager, Internet Download Manager, yt-dlp, and Chrome. Developed by RADIANFORGELABS — RFL Studios.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "downloads",
+    "storage",
+    "nativeMessaging",
+    "tabs",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "RFL Download Selector",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_ui": {
+    "page": "diagnostics.html",
+    "open_in_tab": true
+  }
+}

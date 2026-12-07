@@ -1,0 +1,73 @@
+# ==============================================================================
+# RFL Download Selector — Git Ignore Rules
+# RADIANFORGELABS / RFL Studios
+# ==============================================================================
+
+## .NET / MSBuild / Visual Studio
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+.vs/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.cache
+*.pdb
+*.nupkg
+*.snupkg
+project.lock.json
+packages/
+
+## Automated Tests & Coverage
+TestResults/
+coverage*/
+*.trx
+*.coverage
+*.coveragexml
+BenchmarkDotNet.Artifacts/
+
+## Release & Installer Outputs (built by scripts/build.ps1)
+dist/
+installer/Output/
+*.exe
+*.msi
+*.zip
+*.7z
+*.crx
+
+## Chrome Extension Keys, Signing Certificates & Local Runtime Config
+*.pem
+*.pfx
+*.p12
+*.snk
+com.rfl.download_selector.json
+cookies.txt
+settings.json
+*.log
+.env
+.env.*
+
+## Node / Tooling
+node_modules/
+npm-debug.log*
+
+## Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+## Windows / macOS Explorer Metadata
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

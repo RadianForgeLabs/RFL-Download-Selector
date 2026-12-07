@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagnostics &amp; Integration Health · RFL Download Selector</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="diagnostics-window">
+  <header class="app-header">
+    <div class="brand-container">
+      <img src="icons/icon32.png" alt="RFL" class="brand-icon-img">
+      <div class="brand-details">
+        <h1 class="brand-title">Diagnostics &amp; Integration Health</h1>
+        <span class="brand-subtitle">RFL Download Selector · RADIANFORGELABS / RFL Studios</span>
+      </div>
+    </div>
+    <div class="diag-header-actions">
+      <button type="button" id="btnOpenDesktop" class="btn-action-small">Open Desktop App</button>
+      <button type="button" id="btnRunTest" class="btn-primary-small">Run Live Test</button>
+    </div>
+  </header>
+
+  <main class="diagnostics-main">
+    <div id="diagOverallStatus" class="status-alert alert-info">
+      <span class="status-icon" id="diagOverallIcon">ℹ️</span>
+      <div class="status-text" id="diagOverallText">Checking connection to Windows Companion Host…</div>
+    </div>
+
+    <section id="install-app" class="missing-fdm-card hidden">
+      <strong class="missing-fdm-title">RFL Download Selector Desktop App Required</strong>
+      <p class="missing-fdm-desc" id="diagInstallAppDesc">
+        The RFL Chrome Extension bridges Google Chrome to your installed downloaders via the RFL Windows Desktop App and Native Messaging Host. Download and install the Windows app first, then click <strong>Run Live Test</strong> above.
+      </p>
+      <div class="missing-fdm-actions">
+        <button type="button" id="btnDownloadCompanionDiag" class="btn-primary-small">Download RFL Windows App ↗</button>
+        <button type="button" id="btnShowcaseDiag" class="btn-action-small hidden">Visit Official Showcase Website ↗</button>
+        <button type="button" id="btnRetryDiag" class="btn-action-small">↻ Retry Connection</button>
+      </div>
+    </section>
+
+    <div id="diagConflictBanner" class="status-alert alert-error hidden">
+      <span class="status-icon">⚠️</span>
+      <div class="status-text" id="diagConflictText"></div>
+    </div>
+
+    <div class="diag-grid">
+      <section class="diag-card">
+        <div class="diag-card-header">
+          <strong class="diag-card-title">Chrome Extension</strong>
+          <span class="badge badge-success" id="extBadge">Active</span>
+        </div>
+        <div class="diag-table">
+          <div class="diag-row"><span class="diag-label">Manifest:</span><span class="diag-value">V3</span></div>
+          <div class="diag-row"><span class="diag-label">Extension Version:</span><span class="diag-value">1.0.0</span></div>
+          <div class="diag-row"><span class="diag-label">Interception:</span><span class="diag-value">Content Script + Downloads API</span></div>
+          <div class="diag-row"><span class="diag-label">Torrent Policy:</span><span class="diag-value">FDM Exclusive</span></div>
+        </div>
+      </section>
+
+      <section class="diag-card">
+        <div class="diag-card-header">
+          <strong class="diag-card-title">Windows Companion Host</strong>
+          <span class="badge badge-neutral" id="hostBadge">Checking…</span>
+        </div>
+        <div class="diag-table">
+          <div class="diag-row"><span class="diag-label">Host Identifier:</span><span class="diag-value">com.rfl.download_selector</span></div>
+          <div class="diag-row"><span class="diag-label">Host Version:</span><span class="diag-value" id="hostVersionVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">OS Platform:</span><span class="diag-value" id="hostOsVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Runtime Engine:</span><span class="diag-value" id="hostRuntimeVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Health Status:</span><span class="diag-value" id="hostHealthVal">—</span></div>
+        </div>
+      </section>
+
+      <section class="diag-card">
+        <div class="diag-card-header">
+          <strong class="diag-card-title">Free Download Manager</strong>
+          <span class="badge badge-neutral" id="fdmDiagBadge">Checking…</span>
+        </div>
+        <div class="diag-table">
+          <div class="diag-row"><span class="diag-label">Installed:</span><span class="diag-value" id="fdmInstalledVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Detected Version:</span><span class="diag-value" id="fdmVersionVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Executable:</span><span class="diag-value truncate" id="fdmPathVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Handoff:</span><span class="diag-value" id="fdmSupportedVal">—</span></div>
+        </div>
+      </section>
+
+      <section class="diag-card">
+        <div class="diag-card-header">
+          <strong class="diag-card-title">Internet Download Manager</strong>
+          <span class="badge badge-neutral" id="idmDiagBadge">Checking…</span>
+        </div>
+        <div class="diag-table">
+          <div class="diag-row"><span class="diag-label">Installed:</span><span class="diag-value" id="idmInstalledVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Detected Version:</span><span class="diag-value" id="idmVersionVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Executable:</span><span class="diag-value truncate" id="idmPathVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Handoff:</span><span class="diag-value" id="idmSupportedVal">—</span></div>
+        </div>
+      </section>
+
+      <section class="diag-card">
+        <div class="diag-card-header">
+          <strong class="diag-card-title">yt-dlp</strong>
+          <span class="badge badge-neutral" id="ytdlpDiagBadge">Checking…</span>
+        </div>
+        <div class="diag-table">
+          <div class="diag-row"><span class="diag-label">Installed:</span><span class="diag-value" id="ytdlpInstalledVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Version:</span><span class="diag-value" id="ytdlpVersionVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Executable:</span><span class="diag-value truncate" id="ytdlpPathVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Mechanism:</span><span class="diag-value" id="ytdlpMechVal">—</span></div>
+        </div>
+      </section>
+
+      <section class="diag-card">
+        <div class="diag-card-header">
+          <strong class="diag-card-title">FFmpeg</strong>
+          <span class="badge badge-neutral" id="ffmpegDiagBadge">Checking…</span>
+        </div>
+        <div class="diag-table">
+          <div class="diag-row"><span class="diag-label">Installed:</span><span class="diag-value" id="ffmpegInstalledVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Version:</span><span class="diag-value" id="ffmpegVersionVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Executable:</span><span class="diag-value truncate" id="ffmpegPathVal">—</span></div>
+          <div class="diag-row"><span class="diag-label">Role:</span><span class="diag-value" id="ffmpegRoleVal">Stream muxing &amp; audio extraction</span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="troubleshooting-section">
+      <h2 class="section-heading">Troubleshooting Guide</h2>
+      <div class="categories-list">
+        <details class="category-item">
+          <summary><strong>Native Messaging host not found or mismatched ID</strong></summary>
+          <p>Open the RFL Download Selector Windows desktop app → <strong>Browser Integration</strong> and click <strong>Register / Repair Native Host</strong> with the exact 32-character Chrome Extension ID shown in <code>chrome://extensions</code>.</p>
+        </details>
+        <details class="category-item">
+          <summary><strong>Duplicate download prompts from FDM or IDM</strong></summary>
+          <p>Disable <em>Free Download Manager</em> and <em>IDM Integration Module</em> inside <code>chrome://extensions</code> so RFL controls interception while keeping both desktop managers available.</p>
+        </details>
+        <details class="category-item">
+          <summary><strong>Torrent and magnet downloads</strong></summary>
+          <p>Torrents and <code>magnet:</code> URIs require Free Download Manager. If FDM is installed in a custom folder, browse to <code>fdm.exe</code> in the RFL desktop app under <strong>Applications</strong>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="diagnostics.js"></script>
+</body>
+</html>

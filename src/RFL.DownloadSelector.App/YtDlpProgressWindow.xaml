@@ -1,0 +1,77 @@
+<Window x:Class="RFL.DownloadSelector.App.YtDlpProgressWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RFL Media Downloader (yt-dlp)"
+        Width="660"
+        Height="470"
+        MinWidth="520"
+        MinHeight="380"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="Assets/rfl-icon.ico">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,12">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Media Download via yt-dlp" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock x:Name="StatusBadgeText" Grid.Column="1" Text="Initializing..." FontSize="12"
+                               FontWeight="SemiBold" Foreground="{DynamicResource AccentBlueBrush}" VerticalAlignment="Center" />
+                </Grid>
+                <TextBlock x:Name="UrlText" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis" Margin="0,6,0,2" />
+                <TextBlock x:Name="MetaText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,12">
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ProgressDetailText" Text="Preparing yt-dlp execution..." FontSize="12" />
+                <TextBlock x:Name="PercentText" Grid.Column="1" Text="0%" FontSize="12" FontWeight="SemiBold" />
+            </Grid>
+            <ProgressBar x:Name="DownloadProgressBar" Height="10" Minimum="0" Maximum="100" Value="0"
+                         Foreground="{DynamicResource AccentBlueBrush}" Background="{DynamicResource CardBackgroundBrush}" />
+        </StackPanel>
+
+        <Border Grid.Row="2" Style="{DynamicResource CardBorderStyle}" Padding="0" Margin="0,0,0,14">
+            <TextBox x:Name="LogOutputBox"
+                     IsReadOnly="True"
+                     TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     FontFamily="Consolas, monospace"
+                     FontSize="11.5"
+                     Background="Transparent"
+                     Foreground="{DynamicResource TextSecondaryBrush}"
+                     BorderThickness="0"
+                     Padding="12" />
+        </Border>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="BtnUpdateYtDlp" Style="{DynamicResource SecondaryButtonStyle}" Content="Update yt-dlp"
+                    Margin="0,0,8,0" Click="UpdateYtDlp_Click" IsEnabled="False" />
+            <Button x:Name="BtnRetry" Style="{DynamicResource SecondaryButtonStyle}" Content="Retry"
+                    Margin="0,0,8,0" Click="Retry_Click" Visibility="Collapsed" />
+            <Button x:Name="BtnOpenFolder" Style="{DynamicResource SecondaryButtonStyle}" Content="Open Folder"
+                    Margin="0,0,8,0" Click="OpenFolder_Click" />
+            <Button x:Name="BtnCancel" Style="{DynamicResource SecondaryButtonStyle}" Content="Cancel Download"
+                    Margin="0,0,8,0" Click="Cancel_Click" />
+            <Button x:Name="BtnClose" Style="{DynamicResource PrimaryButtonStyle}" Content="Close"
+                    Click="Close_Click" IsEnabled="False" />
+        </StackPanel>
+    </Grid>
+</Window>

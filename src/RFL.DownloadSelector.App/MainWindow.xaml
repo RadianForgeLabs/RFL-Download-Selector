@@ -1,0 +1,730 @@
+<Window x:Class="RFL.DownloadSelector.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RFL Download Selector — RADIANFORGELABS / RFL Studios"
+        Width="1120"
+        Height="740"
+        MinWidth="920"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="Assets/rfl-icon.ico">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="245" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Navigation Rail -->
+        <Border Grid.Column="0" Background="{DynamicResource NavBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="True">
+                <!-- Brand Header -->
+                <StackPanel DockPanel.Dock="Top" Margin="16,18,16,14">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="Assets/rfl-icon.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="RFL Download Selector" FontSize="14.5" FontWeight="Bold" />
+                            <TextBlock Text="RADIANFORGELABS · RFL Studios" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Footer Version Pill -->
+                <Border DockPanel.Dock="Bottom" Margin="12" Padding="10,8" CornerRadius="6"
+                        Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock x:Name="NavFooterVersionText" Text="v1.0.0 · GPL-3.0-only" FontSize="11" FontWeight="SemiBold" />
+                        <TextBlock x:Name="NavFooterHostText" Text="Native Host: Checking..." FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Navigation Menu -->
+                <StackPanel Margin="0,4,0,0">
+                    <RadioButton x:Name="NavDashboard" Style="{DynamicResource NavButtonStyle}" GroupName="MainNav" IsChecked="True" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE80F;" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Dashboard" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavApplications" Style="{DynamicResource NavButtonStyle}" GroupName="MainNav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE74C;" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Applications" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavBrowser" Style="{DynamicResource NavButtonStyle}" GroupName="MainNav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE774;" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Browser Integration" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavPreferences" Style="{DynamicResource NavButtonStyle}" GroupName="MainNav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE945;" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Download Preferences" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavActivity" Style="{DynamicResource NavButtonStyle}" GroupName="MainNav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE9D9;" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Activity &amp; Diagnostics" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavSettings" Style="{DynamicResource NavButtonStyle}" GroupName="MainNav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE713;" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Settings" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavAbout" Style="{DynamicResource NavButtonStyle}" GroupName="MainNav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE946;" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="About" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Workspace -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="26,22,26,22">
+                <Grid MaxWidth="920">
+
+                    <!-- 1. DASHBOARD -->
+                    <StackPanel x:Name="PageDashboard" Visibility="Visible">
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Dashboard" FontSize="24" FontWeight="Bold" />
+                                <TextBlock Text="Overview of external downloaders, browser routing health, and recent activity." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{DynamicResource PrimaryButtonStyle}" Content="Refresh Status" VerticalAlignment="Center" Click="RefreshAll_Click" />
+                        </Grid>
+
+                        <!-- Conflict Alert Banner -->
+                        <Border x:Name="DashConflictBanner" Visibility="Collapsed" Background="{DynamicResource WarningBgBrush}"
+                                BorderBrush="{DynamicResource WarningFgBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="⚠️ Conflicting Browser Extensions Detected" FontWeight="Bold" Foreground="{DynamicResource WarningFgBrush}" FontSize="13.5" />
+                                    <TextBlock x:Name="DashConflictText" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Style="{DynamicResource SecondaryButtonStyle}" Content="Review Conflicts →"
+                                        VerticalAlignment="Center" Margin="12,0,0,0" Click="JumpToBrowserConflicts_Click" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Overall Status & Quick Stats -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{DynamicResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Overall Integration" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="DashOverallStatus" Text="Checking..." FontSize="16" FontWeight="Bold" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="DashOverallDetail" Text="" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{DynamicResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Default Routing Policy" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="DashDefaultPolicy" Text="Ask Every Time" FontSize="16" FontWeight="Bold" Margin="0,4,0,4" />
+                                    <TextBlock Text="Torrents &amp; Magnets: Always FDM (Mandatory)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="4" Style="{DynamicResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Chrome &amp; Native Host" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="DashChromeStatus" Text="Checking..." FontSize="16" FontWeight="Bold" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="DashChromeDetail" Text="" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Detected Applications Summary -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Text="Detected Applications" FontSize="15" FontWeight="SemiBold" />
+                                    <Button HorizontalAlignment="Right" Style="{DynamicResource SecondaryButtonStyle}" Content="Manage Applications →" Click="JumpToApplications_Click" />
+                                </Grid>
+                                <UniformGrid Columns="4" x:Name="DashAppsGrid" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Quick Route / Download Action -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Route a Download URL Directly" FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock Text="Paste an HTTP/HTTPS file link, .torrent URL, magnet: URI, or video URL (YouTube, etc.) to test or route immediately."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,10" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="170" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="DashQuickUrlBox" Height="34" Padding="10,6" VerticalContentAlignment="Center"
+                                             Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                             BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" FontSize="12.5" />
+                                    <ComboBox x:Name="DashQuickTargetBox" Grid.Column="1" Height="34" Margin="8,0" SelectedIndex="0" VerticalContentAlignment="Center">
+                                        <ComboBoxItem Content="Auto Policy Routing" Tag="" />
+                                        <ComboBoxItem Content="Free Download Manager" Tag="fdm" />
+                                        <ComboBoxItem Content="Internet Download Manager" Tag="idm" />
+                                        <ComboBoxItem Content="yt-dlp (Video/Media)" Tag="ytdlp" />
+                                        <ComboBoxItem Content="Chrome Fallback Check" Tag="chrome" />
+                                    </ComboBox>
+                                    <Button Grid.Column="2" Style="{DynamicResource PrimaryButtonStyle}" Content="Route Now" Height="34" Click="DashQuickRoute_Click" />
+                                </Grid>
+                                <TextBlock x:Name="DashQuickResultText" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Recent Routing Activity -->
+                        <Border Style="{DynamicResource CardBorderStyle}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Text="Recent Routing Activity" FontSize="15" FontWeight="SemiBold" />
+                                    <Button HorizontalAlignment="Right" Style="{DynamicResource SecondaryButtonStyle}" Content="View All &amp; Diagnostics →" Click="JumpToActivity_Click" />
+                                </Grid>
+                                <TextBlock x:Name="DashNoActivityText" Text="No routing activity recorded yet." FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Visibility="Collapsed" />
+                                <ItemsControl x:Name="DashRecentActivityList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="140" />
+                                                        <ColumnDefinition Width="90" />
+                                                        <ColumnDefinition Width="85" />
+                                                        <ColumnDefinition Width="95" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding LocalTimeDisplay}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding RequestType}" FontSize="12" FontWeight="SemiBold" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding SelectedManager}" FontSize="12" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding Outcome}" FontSize="12" FontWeight="SemiBold" />
+                                                    <TextBlock Grid.Column="4" Text="{Binding RedactedUrl}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 2. APPLICATIONS -->
+                    <StackPanel x:Name="PageApplications" Visibility="Collapsed">
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Applications &amp; Integrations" FontSize="24" FontWeight="Bold" />
+                                <TextBlock Text="Detect, configure, validate, or manually browse to external downloaders and media tools." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{DynamicResource PrimaryButtonStyle}" Content="Scan Applications" VerticalAlignment="Center" Click="ScanApplications_Click" />
+                        </Grid>
+
+                        <StackPanel x:Name="ApplicationCardsHost" />
+                    </StackPanel>
+
+                    <!-- 3. BROWSER INTEGRATION -->
+                    <StackPanel x:Name="PageBrowser" Visibility="Collapsed">
+                        <TextBlock Text="Browser Integration &amp; Conflict Guard" FontSize="24" FontWeight="Bold" />
+                        <TextBlock Text="Manage Google Chrome extension setup, Native Messaging registration, and third-party extension conflict warnings."
+                                   FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,16" />
+
+                        <!-- Chrome & Extension Overview -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Chrome &amp; RFL Extension Status" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Google Chrome:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="BrowserChromeInfoText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Native Host Status:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="BrowserNativeStatusText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="RFL Extension:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="BrowserRflExtText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Registered Origin:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="BrowserAllowedOriginsText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3" TextWrapping="Wrap" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Channel Configuration (Development vs Production) -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Extension Channel &amp; Native Messaging Setup" FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock Text="Keep unpublished development unpacked extension IDs strictly separate from Chrome Web Store production IDs."
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,12" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <RadioButton x:Name="RadioChannelDev" Content="Development (Load Unpacked)" Margin="0,0,20,0" Foreground="{DynamicResource TextPrimaryBrush}" GroupName="ExtChannel" />
+                                    <RadioButton x:Name="RadioChannelProd" Content="Production (Chrome Web Store)" Foreground="{DynamicResource TextPrimaryBrush}" GroupName="ExtChannel" />
+                                </StackPanel>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Development Extension ID:" VerticalAlignment="Center" FontSize="12.5" Margin="0,4" />
+                                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtDevExtensionId" Height="30" Padding="8,4" Margin="0,4" FontFamily="Consolas, monospace"
+                                             Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Production Extension ID:" VerticalAlignment="Center" FontSize="12.5" Margin="0,4" />
+                                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtProdExtensionId" Height="30" Padding="8,4" Margin="0,4" FontFamily="Consolas, monospace"
+                                             Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" />
+                                </Grid>
+
+                                <WrapPanel>
+                                    <Button Style="{DynamicResource PrimaryButtonStyle}" Content="Register / Repair Native Host" Margin="0,0,8,8" Click="RegisterRepairNativeHost_Click" />
+                                    <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Test Connection" Margin="0,0,8,8" Click="TestNativeHost_Click" />
+                                    <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Open chrome://extensions" Margin="0,0,8,8" Click="OpenChromeExtensions_Click" />
+                                    <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Open Unpacked Folder" Margin="0,0,8,8" Click="OpenUnpackedExtensionFolder_Click" />
+                                    <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Chrome Web Store" Margin="0,0,8,8" Click="OpenChromeWebStore_Click" />
+                                    <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Uninstall Host Registration" Margin="0,0,8,8" Click="UninstallNativeHost_Click" />
+                                </WrapPanel>
+                                <TextBlock x:Name="BrowserActionFeedbackText" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Mandatory FDM & IDM Chrome Conflict Warnings -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="FDM &amp; IDM Chrome Extension Conflict Warnings" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="Disable competing download manager Chrome extensions so RFL Download Selector handles interception without duplicate prompts. Keep desktop apps installed."
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{DynamicResource SecondaryButtonStyle}" Content="↻ Re-check Conflicts" Click="RecheckConflicts_Click" />
+                                </Grid>
+
+                                <StackPanel x:Name="ConflictCardsHost" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Setup Instructions -->
+                        <Border Style="{DynamicResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Extension Setup &amp; Troubleshooting Guidance" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="19">
+                                    1. For Development builds: Open chrome://extensions, enable Developer mode, click 'Load unpacked', and select the extension/ folder. Paste the generated 32-character Extension ID above and click 'Register / Repair Native Host'.
+                                    &#x0a;2. For Production builds: Install RFL Download Selector from the official Chrome Web Store listing, switch Channel to Production, set the published Extension ID, and repair registration.
+                                    &#x0a;3. If Native Host test fails: ensure .NET 8 Runtime is installed and RFL.DownloadSelector.Host.exe matches the registered path.
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 4. DOWNLOAD PREFERENCES -->
+                    <StackPanel x:Name="PagePreferences" Visibility="Collapsed">
+                        <TextBlock Text="Download Routing Preferences" FontSize="24" FontWeight="Bold" />
+                        <TextBlock Text="Configure default handlers, torrent routing enforcement, video handling, and output folder preferences."
+                                   FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,16" />
+
+                        <!-- Normal Downloads -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Normal File Downloads" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Preferred Default Downloader:" VerticalAlignment="Center" FontSize="12.5" />
+                                    <ComboBox x:Name="CmbPreferredDownloader" Grid.Column="1" Height="32" Width="280" HorizontalAlignment="Left">
+                                        <ComboBoxItem Content="Ask Every Time (Recommended)" Tag="AskEveryTime" />
+                                        <ComboBoxItem Content="Free Download Manager (FDM)" Tag="Fdm" />
+                                        <ComboBoxItem Content="Internet Download Manager (IDM)" Tag="Idm" />
+                                        <ComboBoxItem Content="Google Chrome Built-in" Tag="Chrome" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <CheckBox x:Name="ChkAskEveryTime" Content="Always prompt me with the RFL Selector window for normal file downloads" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <CheckBox x:Name="ChkAllowChromeFallback" Content="Offer Google Chrome fallback if the selected external downloader is unavailable" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Mandatory Torrent & Magnet Rule -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="Torrent Files &amp; Magnet Links (Enforced Policy)" FontSize="15" FontWeight="SemiBold" />
+                                    <Border HorizontalAlignment="Right" Padding="8,3" CornerRadius="4" Background="{DynamicResource AccentBlueSubtleBrush}">
+                                        <TextBlock Text="FDM EXCLUSIVE" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBlueBrush}" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,6">
+                                    All .torrent URLs and magnet: links are routed exclusively to Free Download Manager (FDM).
+                                    Routing torrents to IDM or silently falling back to Chrome is disabled.
+                                </TextBlock>
+                                <TextBlock x:Name="PrefTorrentFdmStatusText" FontSize="12.5" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Video & Media Routing -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Video &amp; Media URLs (yt-dlp + FFmpeg)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Video URL Routing:" VerticalAlignment="Center" FontSize="12.5" Margin="0,4" />
+                                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbVideoMode" Height="32" Width="280" HorizontalAlignment="Left" Margin="0,4">
+                                        <ComboBoxItem Content="yt-dlp Interactive Progress Window" Tag="YtDlpInteractive" />
+                                        <ComboBoxItem Content="yt-dlp Background Process" Tag="YtDlpBackground" />
+                                        <ComboBoxItem Content="Ask Every Time" Tag="AskEveryTime" />
+                                        <ComboBoxItem Content="Browser Default (Do Not Intercept)" Tag="BrowserDefault" />
+                                    </ComboBox>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Default yt-dlp Quality:" VerticalAlignment="Center" FontSize="12.5" Margin="0,4" />
+                                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CmbYtDlpFormat" Height="32" Width="280" HorizontalAlignment="Left" Margin="0,4">
+                                        <ComboBoxItem Content="Best Video + Audio (MP4)" Tag="best" />
+                                        <ComboBoxItem Content="1080p Full HD (MP4)" Tag="1080" />
+                                        <ComboBoxItem Content="720p HD (MP4)" Tag="720" />
+                                        <ComboBoxItem Content="4K / 2160p UHD (MP4)" Tag="4k" />
+                                        <ComboBoxItem Content="Audio Only (MP3 320kbps)" Tag="audio_mp3" />
+                                        <ComboBoxItem Content="Audio Only (M4A / AAC)" Tag="audio_m4a" />
+                                    </ComboBox>
+                                </Grid>
+                                <CheckBox x:Name="ChkPreferFfmpeg" Content="Use FFmpeg automatically when detected for high-resolution muxing and audio conversion" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Cookies File (Optional .txt):" VerticalAlignment="Center" FontSize="12.5" />
+                                    <TextBox Grid.Column="1" x:Name="TxtYtDlpCookiesPath" Height="32" Padding="8,4" />
+                                    <Button Grid.Column="2" Style="{DynamicResource SecondaryButtonStyle}" Content="Browse..." Margin="8,0,0,0" Click="BrowseCookiesFile_Click" />
+                                    <Button Grid.Column="3" Style="{DynamicResource SecondaryButtonStyle}" Content="Clear" Margin="6,0,0,0" Click="ClearCookiesFile_Click" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Filename & Destination -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Destination &amp; Filenames" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtDefaultDownloadDir" Height="32" Padding="8,4" VerticalContentAlignment="Center"
+                                             Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" />
+                                    <Button Grid.Column="1" Style="{DynamicResource SecondaryButtonStyle}" Content="Browse Folder..." Margin="8,0,0,0" Click="BrowseDownloadDir_Click" />
+                                </Grid>
+                                <CheckBox x:Name="ChkSanitizeFilenames" Content="Sanitize untrusted filenames received from browser downloads" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{DynamicResource PrimaryButtonStyle}" Content="Save Download Preferences" Click="SavePreferences_Click" />
+                            <TextBlock x:Name="PrefSavedText" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12.5" Foreground="{DynamicResource SuccessFgBrush}" Visibility="Collapsed" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- 5. ACTIVITY & DIAGNOSTICS -->
+                    <StackPanel x:Name="PageActivity" Visibility="Collapsed">
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Activity &amp; Diagnostics" FontSize="24" FontWeight="Bold" />
+                                <TextBlock Text="Actual routing history (query parameters &amp; credentials automatically redacted) and live diagnostics."
+                                           FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Refresh" Margin="0,0,8,0" Click="RefreshActivity_Click" />
+                                <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Open Logs" Margin="0,0,8,0" Click="OpenLogsFolder_Click" />
+                                <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Clear History" Margin="0,0,8,0" Click="ClearActivity_Click" />
+                                <Button Style="{DynamicResource PrimaryButtonStyle}" Content="Run Diagnostics" Click="RunDiagnosticsReport_Click" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border x:Name="DiagSummaryCard" Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Live Diagnostic Snapshot" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock x:Name="DiagReportText" Text="Click 'Run Diagnostics' to probe applications, Chrome Native Messaging, and privacy log state."
+                                           FontFamily="Consolas, monospace" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{DynamicResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Routing Event History" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <TextBlock x:Name="ActivityEmptyText" Text="No routing events have been recorded yet." FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Visibility="Collapsed" />
+                                <DataGrid x:Name="ActivityDataGrid"
+                                          AutoGenerateColumns="False"
+                                          IsReadOnly="True"
+                                          HeadersVisibility="Column"
+                                          GridLinesVisibility="Horizontal"
+                                          Background="Transparent"
+                                          RowBackground="{DynamicResource CardBackgroundBrush}"
+                                          AlternatingRowBackground="{DynamicResource CardSubtleBrush}"
+                                          Foreground="{DynamicResource TextPrimaryBrush}"
+                                          BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                          BorderThickness="1"
+                                          MaxHeight="390">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Time (Local)" Binding="{Binding LocalTimeDisplay}" Width="140" />
+                                        <DataGridTextColumn Header="Type" Binding="{Binding RequestType}" Width="90" />
+                                        <DataGridTextColumn Header="Manager" Binding="{Binding SelectedManager}" Width="80" />
+                                        <DataGridTextColumn Header="Outcome" Binding="{Binding Outcome}" Width="95" />
+                                        <DataGridTextColumn Header="Mechanism" Binding="{Binding Mechanism}" Width="180" />
+                                        <DataGridTextColumn Header="Sanitized URL / Details" Binding="{Binding RedactedUrl}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 6. SETTINGS -->
+                    <StackPanel x:Name="PageSettings" Visibility="Collapsed">
+                        <TextBlock Text="Application Settings" FontSize="24" FontWeight="Bold" />
+                        <TextBlock Text="Theme, Windows startup, detection options, logging retention, and configuration reset."
+                                   FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,16" />
+
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Appearance &amp; Theme" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Color Theme:" VerticalAlignment="Center" FontSize="12.5" />
+                                    <ComboBox x:Name="CmbTheme" Grid.Column="1" Width="260" Height="32" HorizontalAlignment="Left">
+                                        <ComboBoxItem Content="Dark — Blue &amp; Dark Fluent" Tag="Dark" />
+                                        <ComboBoxItem Content="Light — Blue &amp; White Fluent" Tag="Light" />
+                                        <ComboBoxItem Content="Follow Windows System Theme" Tag="System" />
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Startup &amp; Detection" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <CheckBox x:Name="ChkStartWithWindows" Content="Launch RFL Download Selector minimized when Windows starts" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <CheckBox x:Name="ChkAutoScanStartup" Content="Automatically rescan installed download applications on startup" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <CheckBox x:Name="ChkScanPathTools" Content="Look up yt-dlp and FFmpeg on the Windows PATH environment variable" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Diagnostics &amp; Privacy Logging" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <CheckBox x:Name="ChkVerboseLogs" Content="Enable verbose local diagnostics (sensitive tokens and query parameters remain redacted)" Margin="0,4,0,10" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Log retention (days):" VerticalAlignment="Center" FontSize="12.5" Width="150" />
+                                    <TextBox x:Name="TxtLogRetentionDays" Width="80" Height="30" Padding="8,4"
+                                             Background="{DynamicResource InputBgBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" />
+                                    <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Purge Old Logs Now" Margin="12,0,0,0" Click="PurgeLogs_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="SettingsPathInfoText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{DynamicResource PrimaryButtonStyle}" Content="Save Settings" Margin="0,0,10,0" Click="SaveSettings_Click" />
+                            <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Reset All Settings to Defaults" Click="ResetSettings_Click" />
+                            <TextBlock x:Name="SettingsSavedText" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12.5" Foreground="{DynamicResource SuccessFgBrush}" Visibility="Collapsed" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- 7. ABOUT -->
+                    <StackPanel x:Name="PageAbout" Visibility="Collapsed">
+                        <TextBlock Text="About RFL Download Selector" FontSize="24" FontWeight="Bold" Margin="0,0,0,16" />
+
+                        <!-- Studio Identity Presentation Banner (RFL -> RFL STUDIOS Presents) -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14" Padding="18">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Row="0" Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="8" Padding="14,10" BorderBrush="#DCE3EC" BorderThickness="1">
+                                        <Image Source="Assets/rfl-labs-logo.png" Height="58" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="→" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBlueBrush}"
+                                               VerticalAlignment="Center" Margin="14,0" />
+                                    <Border Grid.Column="2" Background="#FFFFFF" CornerRadius="8" Padding="14,10" BorderBrush="#DCE3EC" BorderThickness="1">
+                                        <Image Source="Assets/rfl-studios-logo.png" Height="58" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                </Grid>
+                                <StackPanel Grid.Row="1" HorizontalAlignment="Center">
+                                    <TextBlock Text="RFL STUDIOS PRESENTS" FontSize="11" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBlueBrush}" HorizontalAlignment="Center" Margin="0,0,0,2" />
+                                    <TextBlock Text="RFL Download Selector — Windows Download Manager Integration &amp; Routing Suite"
+                                               FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Main Overview & Links -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Image Source="Assets/rfl-icon.png" Width="76" Height="76" Margin="0,0,18,0" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Top" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="RFL Download Selector" FontSize="20" FontWeight="Bold" />
+                                    <TextBlock Text="RFL Studios · RADIANFORGELABS" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlueBrush}" Margin="0,2,0,6" />
+                                    <TextBlock x:Name="AboutVersionText" Text="Version 1.0.0 (Build 1000) · GPL-3.0-only" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Copyright (c) 2026 RADIANFORGELABS / RFL Studios" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,10" />
+                                    <TextBlock TextWrapping="Wrap" FontSize="12.5" LineHeight="19" Foreground="{DynamicResource TextSecondaryBrush}">
+                                        RFL Download Selector connects Google Chrome directly to your installed external downloaders
+                                        (Free Download Manager, Internet Download Manager, yt-dlp + FFmpeg, and Chrome built-in download)
+                                        without manual URL copying, preserving exact filenames and enforcing mandatory torrent/magnet policy.
+                                        RFL Download Selector is an independent browser integration product by RFL Studios and is distinct from RFL Downloader.
+                                    </TextBlock>
+
+                                    <WrapPanel Margin="0,14,0,0">
+                                        <Button Style="{DynamicResource PrimaryButtonStyle}" Content="View GPL v3 License" Margin="0,0,8,8" Click="ViewLicense_Click" />
+                                        <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Third-Party Licenses" Margin="0,0,8,8" Click="ViewThirdPartyNotices_Click" />
+                                        <Button Style="{DynamicResource SecondaryButtonStyle}" Content="GitHub Repository" Margin="0,0,8,8" Click="OpenRepository_Click" />
+                                        <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Report an Issue" Margin="0,0,8,8" Click="ReportIssue_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Complete Technical & Environment Specifications -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Application Details &amp; System Specifications" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="210" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Organization &amp; Division:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="RADIANFORGELABS — RFL Studios" FontSize="12.5" FontWeight="SemiBold" Margin="0,4" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Runtime &amp; Platform:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="AboutRuntimeText" Text=".NET 8 · Windows x64 WPF Desktop" FontSize="12.5" Margin="0,4" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="License:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="GNU General Public License v3.0 only (GPL-3.0-only)" FontSize="12.5" Margin="0,4" />
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Native Messaging Host:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="com.rfl.download_selector (Protocol v2 stdio JSON)" FontSize="12.5" FontFamily="Consolas, monospace" Margin="0,4" />
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Supported Engines:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="Free Download Manager (Torrents/Magnets/Files), Internet Download Manager (COM/CLI), yt-dlp + FFmpeg + JS Runtime, Google Chrome"
+                                               FontSize="12.5" Margin="0,4" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Settings Location:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" x:Name="AboutConfigPathText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Activity Logs Folder:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="AboutLogsPathText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Privacy &amp; Security:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="7" Grid.Column="1" Text="100% local execution, zero telemetry, automatic URL query/credential redaction, strict ArgumentList invocation (no shell injection)"
+                                               FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4" TextWrapping="Wrap" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{DynamicResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="External Software Ownership &amp; Licensing Notice" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock TextWrapping="Wrap" FontSize="12.5" LineHeight="19" Foreground="{DynamicResource TextSecondaryBrush}">
+                                    Original RFL Download Selector source code is licensed under GNU General Public License v3.0 only (GPL-3.0-only).
+                                    Free Download Manager (Softdeluxe), Internet Download Manager (Tonec Inc.), Google Chrome (Google LLC), yt-dlp, and FFmpeg remain independent external applications governed by their own respective licenses and terms. Users install proprietary download managers separately.
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Status Bar -->
+            <Border Grid.Row="1" Background="{DynamicResource NavBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="18,7">
+                <Grid>
+                    <TextBlock x:Name="StatusBarText" Text="Ready." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock HorizontalAlignment="Right" Text="RADIANFORGELABS · RFL Studios · GPL-3.0-only" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

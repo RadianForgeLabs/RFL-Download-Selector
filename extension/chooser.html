@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose Download Manager · RFL Download Selector</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="chooser-window">
+  <header class="app-header">
+    <div class="brand-container">
+      <img src="icons/icon32.png" alt="RFL" class="brand-icon-img">
+      <div class="brand-details">
+        <h1 class="brand-title">RFL Download Selector</h1>
+        <span class="brand-subtitle">RADIANFORGELABS · RFL Studios</span>
+      </div>
+    </div>
+    <a href="diagnostics.html" target="_blank" class="header-action-link" title="Open Diagnostics">Diagnostics</a>
+  </header>
+
+  <main class="main-content">
+    <!-- File Details Card -->
+    <section class="file-card">
+      <div class="file-icon-box" id="fileIcon">↓</div>
+      <div class="file-metadata">
+        <div class="file-title-row">
+          <strong id="filename" class="file-name" title="File name">Loading download…</strong>
+          <span id="fileExtBadge" class="badge badge-neutral">FILE</span>
+        </div>
+        <div class="file-sub-row">
+          <span id="hostname" class="file-host">resolving…</span>
+          <span id="fileSize" class="file-size"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Torrent / Magnet Exclusive Policy Banner -->
+    <div id="torrentPolicyBanner" class="status-alert alert-info hidden">
+      <span class="status-icon">🧲</span>
+      <div class="status-text">
+        <strong>Torrent / Magnet Policy:</strong> Torrents and magnet links must be handled exclusively by Free Download Manager (FDM). IDM and Chrome fallback are disabled.
+      </div>
+    </div>
+
+    <!-- Missing Windows Companion App Card (when Chrome Extension is installed alone) -->
+    <section id="missingCompanionPanel" class="missing-fdm-card hidden">
+      <strong class="missing-fdm-title">Windows Companion App Required</strong>
+      <p class="missing-fdm-desc" id="missingCompanionDesc">
+        Only the Chrome extension is installed. Download and install the RFL Download Selector Windows app to connect FDM, IDM, and yt-dlp (you can still use Continue with Chrome below).
+      </p>
+      <div class="missing-fdm-actions">
+        <button type="button" id="btnDownloadCompanionApp" class="btn-primary-small">Download Windows App ↗</button>
+        <button type="button" id="btnRetryCompanion" class="btn-action-small">↻ Retry Connection</button>
+        <a href="diagnostics.html?missingApp=1#install-app" target="_blank" class="btn-action-small" style="text-decoration:none;">Setup Guide</a>
+      </div>
+    </section>
+
+    <!-- Missing FDM Recovery Card (for Torrents & Magnets) -->
+    <section id="missingFdmPanel" class="missing-fdm-card hidden">
+      <strong class="missing-fdm-title">Free Download Manager Required</strong>
+      <p class="missing-fdm-desc">
+        Free Download Manager (FDM) is not installed or configured on this system. Torrents and magnet URIs are never sent to IDM or Chrome.
+      </p>
+      <div class="missing-fdm-actions">
+        <button type="button" id="btnInstallFdm" class="btn-primary-small">Get FDM (Official) ↗</button>
+        <button type="button" id="btnConfigureFdmApp" class="btn-action-small">Configure in RFL App</button>
+        <button type="button" id="btnRetryFdm" class="btn-action-small">↻ Retry Detection</button>
+      </div>
+    </section>
+
+    <!-- Manager Options -->
+    <section class="options-section">
+      <h2 class="section-heading">Select Download Manager</h2>
+
+      <div class="manager-grid">
+        <!-- FDM Option -->
+        <button type="button" class="manager-card" data-manager="fdm" id="btnFdm" disabled>
+          <div class="manager-card-header">
+            <span class="manager-logo fdm-logo">FDM</span>
+            <span class="manager-status-badge badge badge-neutral" id="fdmStatusBadge">Checking…</span>
+          </div>
+          <strong class="manager-name">Free Download Manager</strong>
+          <p class="manager-desc" id="fdmDesc">Checking installation…</p>
+        </button>
+
+        <!-- IDM Option -->
+        <button type="button" class="manager-card" data-manager="idm" id="btnIdm" disabled>
+          <div class="manager-card-header">
+            <span class="manager-logo idm-logo">IDM</span>
+            <span class="manager-status-badge badge badge-neutral" id="idmStatusBadge">Checking…</span>
+          </div>
+          <strong class="manager-name">Internet Download Manager</strong>
+          <p class="manager-desc" id="idmDesc">Checking installation…</p>
+        </button>
+      </div>
+
+      <!-- Chrome Built-in Option (Right below FDM & IDM) -->
+      <button type="button" class="chrome-card" id="btnChrome">
+        <div class="chrome-card-content">
+          <span class="chrome-logo">🌐</span>
+          <div class="chrome-info">
+            <strong class="chrome-title">Continue with Chrome</strong>
+            <span class="chrome-subtitle" id="chromeSubtitle">Safe built-in browser download</span>
+          </div>
+        </div>
+        <span class="badge badge-info">Built-in</span>
+      </button>
+
+      <!-- Unified yt-dlp Media Downloader Card (Engine + Quality + Interactive combined) -->
+      <div class="ytdlp-unified-card" id="ytdlpContainer">
+        <button type="button" class="manager-card ytdlp-card" data-manager="ytdlp" id="btnYtdlp" disabled>
+          <div class="ytdlp-main-row">
+            <div class="ytdlp-left">
+              <span class="manager-logo ytdlp-logo">YTDL</span>
+              <div class="ytdlp-text">
+                <strong class="manager-name">yt-dlp Media Engine</strong>
+                <p class="manager-desc" id="ytdlpDesc">Video &amp; Media Engine</p>
+              </div>
+            </div>
+            <span class="manager-status-badge badge badge-neutral" id="ytdlpStatusBadge">Checking…</span>
+          </div>
+        </button>
+
+        <div id="ytdlpOptionsRow" class="ytdlp-options-row hidden">
+          <label for="ytdlpFormatSelect" class="ytdlp-label">Quality:</label>
+          <select id="ytdlpFormatSelect" class="ytdlp-select">
+            <option value="best">Best Quality (MP4)</option>
+            <option value="1080">1080p Full HD (MP4)</option>
+            <option value="720">720p HD (MP4)</option>
+            <option value="4k">4K / 2160p (MP4)</option>
+            <option value="audio_mp3">Audio MP3 (320kbps)</option>
+            <option value="audio_m4a">Audio M4A (AAC)</option>
+          </select>
+          <label class="ytdlp-checkbox" title="Opens interactive progress window in RFL app">
+            <input type="checkbox" id="ytdlpInteractiveCheck" checked>
+            <span>Interactive</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status Banner -->
+    <div id="statusAlert" class="status-alert hidden" role="status" aria-live="polite">
+      <span class="status-icon" id="statusIcon">ℹ️</span>
+      <div class="status-text" id="statusMessage"></div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <button type="button" id="btnCancel" class="btn-text">Cancel &amp; Dismiss</button>
+    <button type="button" id="btnOpenDesktop" class="btn-text">Open Desktop App</button>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="chooser.js"></script>
+</body>
+</html>

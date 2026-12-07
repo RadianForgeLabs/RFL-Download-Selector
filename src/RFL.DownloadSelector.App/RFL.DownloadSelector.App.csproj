@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>RFL.DownloadSelector</AssemblyName>
+    <RootNamespace>RFL.DownloadSelector.App</RootNamespace>
+    <ApplicationIcon>Assets\rfl-icon.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Company>RADIANFORGELABS — RFL Studios</Company>
+    <Product>RFL Download Selector</Product>
+    <Copyright>Copyright (c) 2026 RADIANFORGELABS / RFL Studios</Copyright>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\rfl-icon.ico" />
+    <Resource Include="Assets\rfl-icon.png" />
+    <Resource Include="Assets\rfl-labs-logo.png" />
+    <Resource Include="Assets\rfl-studios-logo.png" />
+    <Content Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RFL.DownloadSelector.Core\RFL.DownloadSelector.Core.csproj" />
+  </ItemGroup>
+</Project>
