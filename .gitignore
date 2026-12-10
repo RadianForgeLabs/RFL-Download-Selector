@@ -1,35 +1,48 @@
 # ==============================================================================
 # RFL Download Selector — Git Ignore Rules
-# RADIANFORGELABS / RFL Studios
+# RadianForgeLabs / RFL Studios
 # ==============================================================================
 
 ## .NET / MSBuild / Visual Studio
 [Bb]in/
 [Oo]bj/
+[Oo]ut/
 [Pp]ublish/
 [Dd]ebug/
 [Rr]elease/
 x64/
 x86/
+[Aa][Rr][Mm]/
+artifacts/
 .vs/
 *.rsuser
 *.suo
 *.user
 *.userosscache
 *.sln.docstates
+*.DotSettings.user
+*.sln.iml
 *.cache
 *.pdb
 *.nupkg
 *.snupkg
 project.lock.json
 packages/
+*.lock.json
+!package-lock.json
+!packages.lock.json
 
 ## Automated Tests & Coverage
 TestResults/
 coverage*/
+coverage/
 *.trx
 *.coverage
 *.coveragexml
+*.coveragejson
+coverage.cobertura.xml
+*.dotCover
+*.opencover
 BenchmarkDotNet.Artifacts/
 
 ## Release & Installer Outputs (built by scripts/build.ps1)
@@ -37,37 +50,74 @@ dist/
 installer/Output/
 *.exe
 *.msi
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
 *.zip
 *.7z
+*.rar
 *.crx
+*.xpi
+*.nupkg
 
-## Chrome Extension Keys, Signing Certificates & Local Runtime Config
+## Secrets, Signing Certificates & Local Runtime Config
 *.pem
+*.key
 *.pfx
 *.p12
 *.snk
+*.keystore
+*.jks
+*.crt
+*.cer
 com.rfl.download_selector.json
 cookies.txt
 settings.json
-*.log
+*.local.json
+*.local
+secrets.*
 .env
 .env.*
+!.env.example
+*.log
+*.log.*
 
 ## Node / Tooling
 node_modules/
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+*.tsbuildinfo
 
 ## Editors & IDEs
 .vscode/
 .idea/
+.fleet/
 *.swp
 *.swo
 *~
+*.iml
+*.ipr
+*.iws
 
-## Windows / macOS Explorer Metadata
+## Temporary & Backup Files
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.pid
+*.seed
+*.pid.lock
+
+## Windows / macOS / Linux Explorer Metadata
 Thumbs.db
 Thumbs.db:encryptable
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+._*
+*.stackdump
