@@ -74,7 +74,7 @@ public partial class MainWindow : Window
 
     private async Task RefreshAllStateAsync()
     {
-        SetStatus("Scanning applications, Chrome integration, and recent activity...");
+        SetStatus("Scanning applications, Chrome & Edge integration, and recent activity...");
         _prefs = _app.SettingsService.Load();
 
         var (apps, chromeSnapshot) = await Task.Run(() =>
@@ -100,38 +100,69 @@ public partial class MainWindow : Window
 
     private void BindDashboard()
     {
+        var snap = _currentChromeSnapshot;
         int readyCount = _currentApps.Values.Count(a => a.Installed && a.PassesValidation);
-        bool hostHealthy = _currentChromeSnapshot.NativeHost.IsHealthy;
+        bool hostHealthy = snap.NativeHost.IsHealthy;
+        bool installedBrowsersRegistered =
+            (!snap.Chrome.Installed || snap.NativeHost.ChromeRegistered) &&
+            (!snap.Edge.Installed || snap.NativeHost.EdgeRegistered);
 
-        DashOverallStatus.Text = readyCount > 0 && hostHealthy
+        DashOverallStatus.Text = readyCount > 0 && hostHealthy && installedBrowsersRegistered
             ? "Ready"
             : readyCount > 0
                 ? "Partially Configured"
                 : "Setup Needed";
-        DashOverallDetail.Text = $"{readyCount}/4 external tools ready · Native Messaging: {(hostHealthy ? "Healthy" : "Action required")}";
+        DashOverallDetail.Text = $"{readyCount}/4 external tools ready · Native Host: {(hostHealthy && installedBrowsersRegistered ? "Chrome & Edge Healthy" : hostHealthy ? "Repair Browser Key" : "Action required")}";
 
         DashDefaultPolicy.Text = _prefs.AskEveryTime
             ? "Ask Every Time"
-            : _prefs.PreferredDownloader.ToString();
+            : _prefs.PreferredDownloader == PreferredDownloader.Chrome
+                ? "Browser In-Build (Chrome / Edge)"
+                : _prefs.PreferredDownloader.ToString();
 
-        DashChromeStatus.Text = _currentChromeSnapshot.Chrome.Installed
-            ? $"Chrome {_currentChromeSnapshot.Chrome.Version ?? "Installed"}"
-            : "Chrome Not Found";
-        DashChromeDetail.Text = _currentChromeSnapshot.RflExtension.StatusSummary;
+        DashChromeStatus.Text = (snap.Chrome.Installed, snap.Edge.Installed) switch
+        {
+            (true, true) => "Chrome & Edge Ready",
+            (true, false) => $"Chrome {snap.Chrome.Version ?? "Installed"}",
+            (false, true) => $"Edge {snap.Edge.Version ?? "Installed"}",
+            _ => "No Supported Browser"
+        };
 
-        NavFooterHostText.Text = hostHealthy ? "Native Host: Registered" : "Native Host: Needs Repair";
+        var detailParts = new List<string>();
+        detailParts.Add($"Chrome: {(snap.Chrome.Installed ? $"v{snap.Chrome.Version ?? "OK"}" : "Not found")}");
+        detailParts.Add($"Edge: {(snap.Edge.Installed ? $"v{snap.Edge.Version ?? "OK"}" : "Not found")}");
+        DashChromeDetail.Text = $"{string.Join(" · ", detailParts)}\n{snap.RflExtension.StatusSummary}";
+
+        NavFooterHostText.Text = hostHealthy && installedBrowsersRegistered
+            ? "Native Host: Chrome & Edge Ready"
+            : hostHealthy
+                ? "Native Host: Partial (Repair Key)"
+                : "Native Host: Needs Repair";
 
         // Conflict Banner
-        var activeConflicts = _currentChromeSnapshot.Conflicts.Where(c => c.IsActiveConflict).ToList();
+        var activeConflicts = snap.Conflicts.Where(c => c.IsActiveConflict).ToList();
         if (activeConflicts.Count > 0)
         {
             DashConflictBanner.Visibility = Visibility.Visible;
-            DashConflictText.Text = $"Active conflicting extension(s): {string.Join(", ", activeConflicts.Select(c => c.Name))}. Disable them in chrome://extensions so RFL routes reliably.";
+            DashConflictText.Text = $"Active conflicting extension(s): {string.Join(", ", activeConflicts.Select(c => c.Name))}. Disable them in chrome://extensions or edge://extensions so RFL routes reliably.";
         }
         else
         {
             DashConflictBanner.Visibility = Visibility.Collapsed;
         }
+
+        // Supported Browsers (Tested) Tiles
+        DashBrowsersGrid.Children.Clear();
+        DashBrowsersGrid.Children.Add(BuildSupportedBrowserTile(
+            "Google Chrome",
+            snap.Chrome,
+            snap.NativeHost.ChromeRegistered,
+            snap.RflExtension.ChromeStatusSummary));
+        DashBrowsersGrid.Children.Add(BuildSupportedBrowserTile(
+            "Microsoft Edge",
+            snap.Edge,
+            snap.NativeHost.EdgeRegistered,
+            snap.RflExtension.EdgeStatusSummary));
 
         // 4 Quick App Tiles
         DashAppsGrid.Children.Clear();
@@ -280,21 +311,26 @@ public partial class MainWindow : Window
     private void BindBrowserIntegrationPage()
     {
         var snap = _currentChromeSnapshot;
-        BrowserChromeInfoText.Text = snap.Chrome.Installed
-            ? $"Installed v{snap.Chrome.Version ?? "detected"} · {snap.Chrome.ExecutablePath} (Profiles: {(snap.Chrome.DiscoveredProfiles.Count > 0 ? string.Join(", ", snap.Chrome.DiscoveredProfiles) : "Default")})"
-            : "Google Chrome executable was not found in standard Windows locations.";
+        BrowserChromeInfoText.Text = FormatBrowserInfo(snap.Chrome, "Google Chrome executable was not found in standard Windows locations.");
+        BrowserEdgeInfoText.Text = FormatBrowserInfo(snap.Edge, "Microsoft Edge executable was not found in standard Windows locations.");
+
+        string chromeReg = snap.NativeHost.ChromeRegistered ? "Chrome Key ✓" : "Chrome Key ✗";
+        string edgeReg = snap.NativeHost.EdgeRegistered ? "Edge Key ✓" : "Edge Key ✗";
 
         BrowserNativeStatusText.Text = snap.NativeHost.IsHealthy
-            ? $"Healthy & Registered ({snap.NativeHost.RegisteredManifestPath})"
+            ? (snap.NativeHost.ChromeRegistered && snap.NativeHost.EdgeRegistered
+                ? $"Healthy & Registered ({chromeReg} · {edgeReg}) — {snap.NativeHost.RegisteredManifestPath}"
+                : $"Partially Registered ({chromeReg} · {edgeReg}) — Click 'Register / Repair Native Host' to register both browsers.")
             : snap.NativeHost.HasWildcardOrigin
                 ? "Security Warning: Wildcard origin detected in manifest. Click 'Register / Repair Native Host'."
                 : !snap.NativeHost.RegistryKeyExists
-                    ? "Not Registered in Windows Registry."
+                    ? "Not Registered in Windows Registry (Chrome & Edge)."
                     : !snap.NativeHost.MatchesActiveChannelOrigin
-                        ? $"Origin mismatch for {_prefs.ActiveExtensionChannel} channel. Click 'Register / Repair Native Host'."
-                        : "Native host manifest or executable missing. Click 'Register / Repair Native Host'.";
+                        ? $"Origin mismatch for {_prefs.ActiveExtensionChannel} channel ({chromeReg} · {edgeReg}). Click 'Register / Repair Native Host'."
+                        : $"Native host manifest or executable missing ({chromeReg} · {edgeReg}). Click 'Register / Repair Native Host'.";
 
-        BrowserRflExtText.Text = snap.RflExtension.StatusSummary;
+        BrowserRflExtText.Text = snap.RflExtension.ChromeStatusSummary;
+        BrowserRflEdgeExtText.Text = snap.RflExtension.EdgeStatusSummary;
         BrowserAllowedOriginsText.Text = snap.NativeHost.AllowedOrigins.Count > 0
             ? string.Join(", ", snap.NativeHost.AllowedOrigins)
             : "(none registered)";
@@ -306,6 +342,77 @@ public partial class MainWindow : Window
 
         BindConflictCards();
     }
+
+    private Border BuildSupportedBrowserTile(string browserTitle, ChromeInstallationInfo browserInfo, bool nativeRegistered, string extSummary)
+    {
+        var card = new Border
+        {
+            Background = (Brush)FindResource("CardSubtleBrush"),
+            BorderBrush = (Brush)FindResource("BorderSubtleBrush"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(12),
+            Margin = new Thickness(4)
+        };
+
+        var sp = new StackPanel();
+        var top = new Grid();
+        top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        top.Children.Add(new TextBlock
+        {
+            Text = browserTitle,
+            FontWeight = FontWeights.SemiBold,
+            FontSize = 13,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+
+        var testedPill = new Border
+        {
+            Background = (Brush)FindResource(browserInfo.Installed && nativeRegistered ? "SuccessBgBrush" : "AccentBlueSubtleBrush"),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(8, 2, 8, 2),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        testedPill.Child = new TextBlock
+        {
+            Text = browserInfo.Installed ? "Supported · Tested" : "Supported · Not Found",
+            FontSize = 10.5,
+            FontWeight = FontWeights.Bold,
+            Foreground = (Brush)FindResource(browserInfo.Installed && nativeRegistered ? "SuccessFgBrush" : "AccentBlueBrush")
+        };
+        Grid.SetColumn(testedPill, 1);
+        top.Children.Add(testedPill);
+        sp.Children.Add(top);
+
+        string versionLine = browserInfo.Installed
+            ? $"Installed v{browserInfo.Version ?? "detected"} · Native Host: {(nativeRegistered ? "Registered" : "Needs Repair")}"
+            : "Browser not currently installed on this system";
+        sp.Children.Add(new TextBlock
+        {
+            Text = versionLine,
+            FontSize = 11.5,
+            Foreground = (Brush)FindResource("TextSecondaryBrush"),
+            Margin = new Thickness(0, 6, 0, 2),
+            TextWrapping = TextWrapping.Wrap
+        });
+        sp.Children.Add(new TextBlock
+        {
+            Text = $"Extension: {extSummary}",
+            FontSize = 11.5,
+            Foreground = (Brush)FindResource("TextMutedBrush"),
+            TextWrapping = TextWrapping.Wrap
+        });
+
+        card.Child = sp;
+        return card;
+    }
+
+    private static string FormatBrowserInfo(ChromeInstallationInfo info, string notFoundText)
+        => info.Installed
+            ? $"Installed v{info.Version ?? "detected"} · {info.ExecutablePath} (Profiles: {(info.DiscoveredProfiles.Count > 0 ? string.Join(", ", info.DiscoveredProfiles) : "Default")})"
+            : notFoundText;
 
     private void BindConflictCards()
     {
@@ -379,13 +486,17 @@ public partial class MainWindow : Window
                 });
 
                 var btnRow = new WrapPanel();
-                var openExtBtn = new Button { Style = (Style)FindResource("SecondaryButtonStyle"), Content = "Open chrome://extensions", Margin = new Thickness(0, 0, 8, 0) };
-                openExtBtn.Click += OpenChromeExtensions_Click;
-                btnRow.Children.Add(openExtBtn);
+                var openChromeBtn = new Button { Style = (Style)FindResource("SecondaryButtonStyle"), Content = "Open chrome://extensions", Margin = new Thickness(0, 0, 8, 4) };
+                openChromeBtn.Click += OpenChromeExtensions_Click;
+                btnRow.Children.Add(openChromeBtn);
+
+                var openEdgeBtn = new Button { Style = (Style)FindResource("SecondaryButtonStyle"), Content = "Open edge://extensions", Margin = new Thickness(0, 0, 8, 4) };
+                openEdgeBtn.Click += OpenEdgeExtensions_Click;
+                btnRow.Children.Add(openEdgeBtn);
 
                 if (conflict.IsActiveConflict)
                 {
-                    var confirmBtn = new Button { Style = (Style)FindResource("PrimaryButtonStyle"), Content = "Confirm I Disabled It", Margin = new Thickness(0, 0, 8, 0) };
+                    var confirmBtn = new Button { Style = (Style)FindResource("PrimaryButtonStyle"), Content = "Confirm I Disabled It", Margin = new Thickness(0, 0, 8, 4) };
                     confirmBtn.Click += async (_, _) => await ConfirmConflictDisabledAsync(conflict);
                     btnRow.Children.Add(confirmBtn);
                 }
@@ -579,7 +690,12 @@ public partial class MainWindow : Window
 
     private void OpenChromeExtensions_Click(object sender, RoutedEventArgs e)
     {
-        LaunchChromeAtUrl("chrome://extensions/");
+        LaunchBrowserAtUrl("chrome://extensions/", _currentChromeSnapshot.Chrome.ExecutablePath, "Google Chrome");
+    }
+
+    private void OpenEdgeExtensions_Click(object sender, RoutedEventArgs e)
+    {
+        LaunchBrowserAtUrl("edge://extensions/", _currentChromeSnapshot.Edge.ExecutablePath, "Microsoft Edge");
     }
 
     private void OpenUnpackedExtensionFolder_Click(object sender, RoutedEventArgs e)
@@ -587,7 +703,7 @@ public partial class MainWindow : Window
         string? extFolder = ResolveUnpackedExtensionDirectory();
         if (string.IsNullOrWhiteSpace(extFolder) || !Directory.Exists(extFolder))
         {
-            MessageBox.Show("Unpacked Chrome extension folder was not found next to the application.", ProductMetadata.ProductName, MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Unpacked browser extension folder (Chrome & Edge) was not found next to the application.", ProductMetadata.ProductName, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -610,22 +726,38 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OpenEdgeAddOns_Click(object sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrWhiteSpace(ProductMetadata.EdgeAddOnsListingUrl))
+        {
+            OpenUrlInDefaultBrowser(ProductMetadata.EdgeAddOnsListingUrl);
+        }
+        else
+        {
+            MessageBox.Show(
+                "No Microsoft Edge Add-ons store listing URL is configured in this build yet.\n\nUse the Development channel ('Load unpacked' in edge://extensions from the extension folder) until the extension is published.",
+                "Edge Add-ons Listing Not Configured",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+    }
+
     private async void RecheckConflicts_Click(object sender, RoutedEventArgs e)
     {
         await RefreshAllStateAsync();
-        ShowBrowserFeedback("Rechecked Chrome profiles and registry for FDM/IDM extensions.", isSuccess: !_currentChromeSnapshot.HasActiveConflicts);
+        ShowBrowserFeedback("Rechecked Chrome and Microsoft Edge profiles and registry for FDM/IDM extensions.", isSuccess: !_currentChromeSnapshot.HasActiveConflicts);
     }
 
     private async Task ConfirmConflictDisabledAsync(ConflictExtensionInfo conflict)
     {
-        // Re-inspect profile right now so we never blindly clear an extension Chrome still reports enabled!
+        // Re-inspect Chrome and Edge profiles right now so we never blindly clear an enabled extension!
         await RefreshAllStateAsync();
         var refreshed = _currentChromeSnapshot.Conflicts.FirstOrDefault(c => c.Key == conflict.Key);
         if (refreshed != null && refreshed.EnabledInProfiles.Count > 0)
         {
             MessageBox.Show(
-                $"{conflict.Name} still appears ENABLED in Chrome profile(s): {string.Join(", ", refreshed.EnabledInProfiles)}.\n\nPlease disable it on chrome://extensions first, close or reload Chrome preferences, and then re-check.",
-                "Extension Still Enabled in Chrome",
+                $"{conflict.Name} still appears ENABLED in browser profile(s): {string.Join(", ", refreshed.EnabledInProfiles)}.\n\nPlease disable it on chrome://extensions or edge://extensions first, close or reload browser preferences, and then re-check.",
+                "Extension Still Enabled",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -741,8 +873,12 @@ public partial class MainWindow : Window
         var sb = new StringBuilder();
         sb.AppendLine($"Product: {ProductMetadata.ProductName} v{ProductMetadata.Version} ({ProductMetadata.Organization} / {ProductMetadata.Division})");
         sb.AppendLine($"OS: {RuntimeInformation.OSDescription} | Runtime: {RuntimeInformation.FrameworkDescription}");
-        sb.AppendLine($"Chrome: {(_currentChromeSnapshot.Chrome.Installed ? _currentChromeSnapshot.Chrome.ExecutablePath : "Not Found")}");
-        sb.AppendLine($"Native Host Healthy: {_currentChromeSnapshot.NativeHost.IsHealthy}");
+        sb.AppendLine($"Supported Browsers: {ProductMetadata.SupportedBrowsersSummary}");
+        sb.AppendLine($"Google Chrome: {(_currentChromeSnapshot.Chrome.Installed ? _currentChromeSnapshot.Chrome.ExecutablePath : "Not Found")}");
+        sb.AppendLine($"Microsoft Edge: {(_currentChromeSnapshot.Edge.Installed ? _currentChromeSnapshot.Edge.ExecutablePath : "Not Found")}");
+        sb.AppendLine($"Native Host Healthy: {_currentChromeSnapshot.NativeHost.IsHealthy} (ChromeKey={_currentChromeSnapshot.NativeHost.ChromeRegistered}, EdgeKey={_currentChromeSnapshot.NativeHost.EdgeRegistered})");
+        sb.AppendLine($"RFL Extension (Chrome): {_currentChromeSnapshot.RflExtension.ChromeStatusSummary}");
+        sb.AppendLine($"RFL Extension (Edge): {_currentChromeSnapshot.RflExtension.EdgeStatusSummary}");
         foreach (var kv in _currentApps)
         {
             sb.AppendLine($"App [{kv.Key}]: {kv.Value.DetectionStatus} | v={kv.Value.Version ?? "-"} | Path={kv.Value.ExecutablePath ?? "-"}");
@@ -941,21 +1077,20 @@ public partial class MainWindow : Window
     private static string? GetSelectedComboTag(ComboBox combo)
         => (combo.SelectedItem as ComboBoxItem)?.Tag?.ToString();
 
-    private void LaunchChromeAtUrl(string url)
+    private static void LaunchBrowserAtUrl(string url, string? executablePath, string browserDisplayName)
     {
-        string? chromeExe = _currentChromeSnapshot.Chrome.ExecutablePath;
-        if (!string.IsNullOrWhiteSpace(chromeExe) && File.Exists(chromeExe))
+        if (!string.IsNullOrWhiteSpace(executablePath) && File.Exists(executablePath))
         {
             Process.Start(new ProcessStartInfo
             {
-                FileName = chromeExe,
+                FileName = executablePath,
                 ArgumentList = { url },
                 UseShellExecute = false
             });
             return;
         }
 
-        MessageBox.Show($"Google Chrome was not found. Open '{url}' manually inside Chrome.", ProductMetadata.ProductName, MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show($"{browserDisplayName} was not found. Open '{url}' manually inside {browserDisplayName}.", ProductMetadata.ProductName, MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private static void OpenUrlInDefaultBrowser(string url)

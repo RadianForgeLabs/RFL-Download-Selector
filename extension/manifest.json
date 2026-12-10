@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "RFL Download Selector",
   "version": "1.0.0",
-  "description": "Route browser downloads between Free Download Manager, Internet Download Manager, yt-dlp, and Chrome. Developed by RADIANFORGELABS — RFL Studios.",
+  "description": "Route browser downloads between Free Download Manager, Internet Download Manager, yt-dlp, Chrome In-Build, and Edge In-Build. Developed by RadianForgeLabs — RFL Studios.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",

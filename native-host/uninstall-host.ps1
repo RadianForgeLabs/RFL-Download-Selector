@@ -9,11 +9,14 @@ $hostName = "com.rfl.download_selector"
 $registryKey = "HKCU:\Software\Google\Chrome\NativeMessagingHosts\$hostName"
 
 Write-Host "Removing RFL Native Messaging registration for $hostName..." -ForegroundColor Yellow
-if (Test-Path $registryKey) {
-    Remove-Item -Path $registryKey -Recurse -Force
-    Write-Host "Removed registry key: $registryKey" -ForegroundColor Green
-} else {
-    Write-Host "Registry key not present." -ForegroundColor Gray
+foreach ($registryKey in @(
+    "HKCU:\Software\Google\Chrome\NativeMessagingHosts\$hostName",
+    "HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\$hostName"
+)) {
+    if (Test-Path $registryKey) {
+        Remove-Item -Path $registryKey -Recurse -Force
+        Write-Host "Removed registry key: $registryKey" -ForegroundColor Green
+    }
 }
 
 $manifestPath = Join-Path $PSScriptRoot "$hostName.json"

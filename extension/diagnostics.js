@@ -23,6 +23,12 @@
   const btnDownloadCompanionDiag = document.getElementById("btnDownloadCompanionDiag");
   const btnShowcaseDiag = document.getElementById("btnShowcaseDiag");
   const btnRetryDiag = document.getElementById("btnRetryDiag");
+  const extBrowserTitle = document.getElementById("extBrowserTitle");
+
+  if (extBrowserTitle && typeof detectHostBrowser === "function") {
+    const hb = detectHostBrowser();
+    extBrowserTitle.textContent = `${hb.name} Extension`;
+  }
 
   function sendRuntime(message) {
     return new Promise(resolve => {

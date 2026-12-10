@@ -187,14 +187,13 @@ internal static class Program
             case "check_conflicts":
             {
                 var prefs = _settingsService.Load();
-                var chromeInfo = _chromeIntegration.DetectChrome();
-                var conflicts = _chromeIntegration.DetectConflicts(prefs, chromeInfo.DiscoveredProfiles);
+                var snapshot = _chromeIntegration.GetIntegrationSnapshot(prefs);
                 return new NativeMessageResponse
                 {
                     Ok = true,
                     Action = "check_conflicts",
                     RequestId = requestId,
-                    Conflicts = conflicts
+                    Conflicts = snapshot.Conflicts
                 };
             }
 
@@ -347,14 +346,14 @@ internal static class Program
             AppKeys.Chrome,
             true,
             "ChromeDownload",
-            "Google Chrome Built-In Downloader");
+            "Browser Built-In Downloader (Chrome / Edge)");
 
         return new NativeMessageResponse
         {
             Ok = true,
             Action = "log_chrome_fallback",
             RequestId = request.RequestId,
-            Message = "Chrome download activity recorded."
+            Message = "Built-in browser download activity recorded."
         };
     }
 

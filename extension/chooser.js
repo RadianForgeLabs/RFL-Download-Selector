@@ -37,9 +37,25 @@
   const ytdlpInteractiveCheck = document.getElementById("ytdlpInteractiveCheck");
 
   const btnChrome = document.getElementById("btnChrome");
+  const browserLogoEl = document.getElementById("browserLogo");
+  const browserInBuildTitleEl = document.getElementById("browserInBuildTitle");
   const chromeSubtitle = document.getElementById("chromeSubtitle");
   const btnCancel = document.getElementById("btnCancel");
   const btnOpenDesktop = document.getElementById("btnOpenDesktop");
+
+  const hostBrowser = typeof detectHostBrowser === "function"
+    ? detectHostBrowser()
+    : { key: "chrome", name: "Google Chrome", buttonTitle: "Chrome In-Build", logoText: "🌐" };
+
+  if (browserInBuildTitleEl) {
+    browserInBuildTitleEl.textContent = hostBrowser.buttonTitle;
+  }
+  if (browserLogoEl) {
+    browserLogoEl.textContent = hostBrowser.logoText;
+    if (hostBrowser.key === "edge") {
+      browserLogoEl.classList.add("edge-logo");
+    }
+  }
 
   const statusAlert = document.getElementById("statusAlert");
   const statusIcon = document.getElementById("statusIcon");
@@ -179,7 +195,7 @@
       if (missingCompanionPanel) {
         missingCompanionPanel.classList.remove("hidden");
       }
-      showAlert(`Windows Companion Host unavailable (${response.error || "App not installed or registered"}). Download the RFL Windows app or use Continue with Chrome.`, "error");
+      showAlert(`Windows Companion Host unavailable (${response.error || "App not installed or registered"}). Download the RFL Windows app or use ${hostBrowser.buttonTitle}.`, "error");
       btnIdm.disabled = true;
       btnFdm.disabled = true;
       btnYtdlp.disabled = true;
@@ -301,11 +317,11 @@
 
   async function handleChromeFallback() {
     if (isTorrentOrMagnet) {
-      showAlert("Torrents and magnet links cannot use Chrome fallback. Free Download Manager is required.", "error");
+      showAlert(`Torrents and magnet links cannot use ${hostBrowser.buttonTitle}. Free Download Manager is required.`, "error");
       return;
     }
     setButtonsDisabled(true);
-    showAlert("Proceeding with Chrome built-in download…", "info");
+    showAlert(`Proceeding with ${hostBrowser.buttonTitle} download…`, "info");
 
     const result = await sendRuntime({
       type: "USE_CHROME",
@@ -315,7 +331,7 @@
     if (result && result.ok) {
       window.close();
     } else {
-      showAlert(result?.error || "Failed to start Chrome download.", "error");
+      showAlert(result?.error || `Failed to start ${hostBrowser.buttonTitle} download.`, "error");
       setButtonsDisabled(false);
     }
   }

@@ -67,7 +67,7 @@ if ($ExtensionId -notmatch '^[a-p]{32}$') {
 Write-Host "[4/5] Writing Native Messaging manifest JSON..." -ForegroundColor Yellow
 $manifest = [ordered]@{
     name            = $hostName
-    description     = "RFL Download Selector Windows Native Messaging Host (RADIANFORGELABS / RFL Studios)"
+    description     = "RFL Download Selector Windows Native Messaging Host (RadianForgeLabs / RFL Studios)"
     path            = $hostExe
     type            = "stdio"
     allowed_origins = @("chrome-extension://$ExtensionId/")
@@ -76,14 +76,18 @@ $manifest = [ordered]@{
 [System.IO.File]::WriteAllText($manifestPath, $manifest, [System.Text.UTF8Encoding]::new($false))
 Write-Host "      Manifest written: $manifestPath" -ForegroundColor Green
 
-# Step 5: Register host in Windows Registry for Google Chrome (HKCU)
-Write-Host "[5/5] Registering host in Windows Registry (HKCU)..." -ForegroundColor Yellow
-$registryKey = "HKCU:\Software\Google\Chrome\NativeMessagingHosts\$hostName"
-if (!(Test-Path $registryKey)) {
-    New-Item -Path $registryKey -Force | Out-Null
+# Step 5: Register host in Windows Registry for Google Chrome & Microsoft Edge (HKCU)
+Write-Host "[5/5] Registering host in Windows Registry (HKCU Chrome & Edge)..." -ForegroundColor Yellow
+foreach ($registryKey in @(
+    "HKCU:\Software\Google\Chrome\NativeMessagingHosts\$hostName",
+    "HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\$hostName"
+)) {
+    if (!(Test-Path $registryKey)) {
+        New-Item -Path $registryKey -Force | Out-Null
+    }
+    Set-Item -Path $registryKey -Value $manifestPath
+    Write-Host "      Registry key created: $registryKey -> $manifestPath" -ForegroundColor Green
 }
-Set-Item -Path $registryKey -Value $manifestPath
-Write-Host "      Registry key created: $registryKey -> $manifestPath" -ForegroundColor Green
 
 Write-Host ""
 Write-Host "Setup complete ($Channel channel): chrome-extension://$ExtensionId/" -ForegroundColor Green

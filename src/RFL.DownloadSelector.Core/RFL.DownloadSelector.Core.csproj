@@ -6,9 +6,9 @@
     <AssemblyName>RFL.DownloadSelector.Core</AssemblyName>
     <RootNamespace>RFL.DownloadSelector.Core</RootNamespace>
     <Version>1.0.0</Version>
-    <Company>RADIANFORGELABS — RFL Studios</Company>
+    <Company>RadianForgeLabs — RFL Studios</Company>
     <Product>RFL Download Selector</Product>
-    <Copyright>Copyright (c) 2026 RADIANFORGELABS / RFL Studios</Copyright>
+    <Copyright>Copyright (c) 2026 RadianForgeLabs / RFL Studios</Copyright>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
 </Project>

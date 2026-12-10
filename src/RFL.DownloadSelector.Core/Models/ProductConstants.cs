@@ -15,7 +15,7 @@ public static class AppKeys
 public static class ProductMetadata
 {
     public const string ProductName = "RFL Download Selector";
-    public const string Organization = "RADIANFORGELABS";
+    public const string Organization = "RadianForgeLabs";
     public const string Division = "RFL Studios";
     public const string Version = "1.0.0";
     public const string BuildNumber = "1000";
@@ -31,6 +31,8 @@ public static class ProductMetadata
     public const string? OfficialWebsiteUrl = null;
     public const string? IssueTrackerUrl = null;
     public const string? ChromeWebStoreListingUrl = null;
+    public const string? EdgeAddOnsListingUrl = null;
+    public const string SupportedBrowsersSummary = "Google Chrome, Microsoft Edge (MV3 · Tested)";
 }
 
 public enum PreferredDownloader

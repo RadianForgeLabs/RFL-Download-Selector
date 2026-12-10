@@ -1,7 +1,7 @@
 <Window x:Class="RFL.DownloadSelector.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="RFL Download Selector — RADIANFORGELABS / RFL Studios"
+        Title="RFL Download Selector — RadianForgeLabs / RFL Studios"
         Width="1120"
         Height="740"
         MinWidth="920"
@@ -26,7 +26,7 @@
                         <Image Source="Assets/rfl-icon.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality" />
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="RFL Download Selector" FontSize="14.5" FontWeight="Bold" />
-                            <TextBlock Text="RADIANFORGELABS · RFL Studios" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="RadianForgeLabs · RFL Studios" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -157,12 +157,32 @@
 
                             <Border Grid.Column="4" Style="{DynamicResource CardBorderStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Chrome &amp; Native Host" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Text="Browsers &amp; Native Host" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
                                     <TextBlock x:Name="DashChromeStatus" Text="Checking..." FontSize="16" FontWeight="Bold" Margin="0,4,0,4" />
                                     <TextBlock x:Name="DashChromeDetail" Text="" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
                         </Grid>
+
+                        <!-- Supported Browsers (Tested) Summary -->
+                        <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Supported Browsers" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Margin="10,0,0,0" Padding="8,2" CornerRadius="4" Background="{DynamicResource SuccessBgBrush}" VerticalAlignment="Center">
+                                                <TextBlock Text="CHROME · EDGE TESTED" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource SuccessFgBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="MV3 extension and Native Messaging routing verified for Google Chrome and Microsoft Edge."
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{DynamicResource SecondaryButtonStyle}" Content="Browser Integration →" Click="JumpToBrowserConflicts_Click" />
+                                </Grid>
+                                <UniformGrid Columns="2" x:Name="DashBrowsersGrid" />
+                            </StackPanel>
+                        </Border>
 
                         <!-- Detected Applications Summary -->
                         <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
@@ -195,7 +215,7 @@
                                         <ComboBoxItem Content="Free Download Manager" Tag="fdm" />
                                         <ComboBoxItem Content="Internet Download Manager" Tag="idm" />
                                         <ComboBoxItem Content="yt-dlp (Video/Media)" Tag="ytdlp" />
-                                        <ComboBoxItem Content="Chrome Fallback Check" Tag="chrome" />
+                                        <ComboBoxItem Content="Browser In-Build (Chrome / Edge)" Tag="chrome" />
                                     </ComboBox>
                                     <Button Grid.Column="2" Style="{DynamicResource PrimaryButtonStyle}" Content="Route Now" Height="34" Click="DashQuickRoute_Click" />
                                 </Grid>
@@ -257,16 +277,21 @@
                     <!-- 3. BROWSER INTEGRATION -->
                     <StackPanel x:Name="PageBrowser" Visibility="Collapsed">
                         <TextBlock Text="Browser Integration &amp; Conflict Guard" FontSize="24" FontWeight="Bold" />
-                        <TextBlock Text="Manage Google Chrome extension setup, Native Messaging registration, and third-party extension conflict warnings."
+                        <TextBlock Text="Manage Google Chrome and Microsoft Edge extension setup, Native Messaging registration, and third-party extension conflict warnings."
                                    FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,16" />
 
-                        <!-- Chrome & Extension Overview -->
+                        <!-- Supported Browsers & Extension Overview -->
                         <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="Chrome &amp; RFL Extension Status" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="Supported Browsers &amp; RFL Extension Status" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <Border Margin="10,0,0,0" Padding="8,2" CornerRadius="4" Background="{DynamicResource SuccessBgBrush}" VerticalAlignment="Center">
+                                        <TextBlock Text="CHROME &amp; EDGE TESTED" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource SuccessFgBrush}" />
+                                    </Border>
+                                </StackPanel>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="170" />
+                                        <ColumnDefinition Width="190" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
@@ -274,18 +299,30 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Google Chrome:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
-                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="BrowserChromeInfoText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Supported Browsers:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="Google Chrome, Microsoft Edge (MV3 · Tested)" FontSize="12.5" FontWeight="SemiBold" Margin="0,3" TextWrapping="Wrap" />
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Native Host Status:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
-                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="BrowserNativeStatusText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Google Chrome:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="BrowserChromeInfoText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="RFL Extension:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
-                                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="BrowserRflExtText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Microsoft Edge:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="BrowserEdgeInfoText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
 
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Registered Origin:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
-                                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="BrowserAllowedOriginsText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Native Host Status:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="BrowserNativeStatusText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="RFL Extension (Chrome):" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="BrowserRflExtText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="RFL Extension (Edge):" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" x:Name="BrowserRflEdgeExtText" FontSize="12.5" Margin="0,3" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Registered Origin:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3" />
+                                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="BrowserAllowedOriginsText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3" TextWrapping="Wrap" />
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -294,12 +331,12 @@
                         <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Extension Channel &amp; Native Messaging Setup" FontSize="15" FontWeight="SemiBold" />
-                                <TextBlock Text="Keep unpublished development unpacked extension IDs strictly separate from Chrome Web Store production IDs."
+                                <TextBlock Text="Keep unpublished development unpacked extension IDs strictly separate from store production IDs (Chrome Web Store / Edge Add-ons)."
                                            FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,12" />
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <RadioButton x:Name="RadioChannelDev" Content="Development (Load Unpacked)" Margin="0,0,20,0" Foreground="{DynamicResource TextPrimaryBrush}" GroupName="ExtChannel" />
-                                    <RadioButton x:Name="RadioChannelProd" Content="Production (Chrome Web Store)" Foreground="{DynamicResource TextPrimaryBrush}" GroupName="ExtChannel" />
+                                    <RadioButton x:Name="RadioChannelProd" Content="Production (Chrome Web Store / Edge Add-ons)" Foreground="{DynamicResource TextPrimaryBrush}" GroupName="ExtChannel" />
                                 </StackPanel>
 
                                 <Grid Margin="0,0,0,12">
@@ -324,21 +361,23 @@
                                     <Button Style="{DynamicResource PrimaryButtonStyle}" Content="Register / Repair Native Host" Margin="0,0,8,8" Click="RegisterRepairNativeHost_Click" />
                                     <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Test Connection" Margin="0,0,8,8" Click="TestNativeHost_Click" />
                                     <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Open chrome://extensions" Margin="0,0,8,8" Click="OpenChromeExtensions_Click" />
+                                    <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Open edge://extensions" Margin="0,0,8,8" Click="OpenEdgeExtensions_Click" />
                                     <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Open Unpacked Folder" Margin="0,0,8,8" Click="OpenUnpackedExtensionFolder_Click" />
                                     <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Chrome Web Store" Margin="0,0,8,8" Click="OpenChromeWebStore_Click" />
+                                    <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Edge Add-ons" Margin="0,0,8,8" Click="OpenEdgeAddOns_Click" />
                                     <Button Style="{DynamicResource SecondaryButtonStyle}" Content="Uninstall Host Registration" Margin="0,0,8,8" Click="UninstallNativeHost_Click" />
                                 </WrapPanel>
                                 <TextBlock x:Name="BrowserActionFeedbackText" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
                             </StackPanel>
                         </Border>
 
-                        <!-- Mandatory FDM & IDM Chrome Conflict Warnings -->
+                        <!-- Mandatory FDM & IDM Browser Conflict Warnings -->
                         <Border Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
                                     <StackPanel>
-                                        <TextBlock Text="FDM &amp; IDM Chrome Extension Conflict Warnings" FontSize="15" FontWeight="SemiBold" />
-                                        <TextBlock Text="Disable competing download manager Chrome extensions so RFL Download Selector handles interception without duplicate prompts. Keep desktop apps installed."
+                                        <TextBlock Text="FDM &amp; IDM Browser Extension Conflict Warnings" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="Disable competing download manager extensions in Google Chrome and Microsoft Edge so RFL Download Selector handles interception without duplicate prompts. Keep desktop apps installed."
                                                    FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                     </StackPanel>
                                     <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{DynamicResource SecondaryButtonStyle}" Content="↻ Re-check Conflicts" Click="RecheckConflicts_Click" />
@@ -353,8 +392,8 @@
                             <StackPanel>
                                 <TextBlock Text="Extension Setup &amp; Troubleshooting Guidance" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="19">
-                                    1. For Development builds: Open chrome://extensions, enable Developer mode, click 'Load unpacked', and select the extension/ folder. Paste the generated 32-character Extension ID above and click 'Register / Repair Native Host'.
-                                    &#x0a;2. For Production builds: Install RFL Download Selector from the official Chrome Web Store listing, switch Channel to Production, set the published Extension ID, and repair registration.
+                                    1. For Development builds (Chrome &amp; Edge): Open chrome://extensions in Google Chrome or edge://extensions in Microsoft Edge, enable Developer mode, click 'Load unpacked', and select the extension/ folder. Paste the 32-character Extension ID above and click 'Register / Repair Native Host' to register both browsers.
+                                    &#x0a;2. For Production builds: Install RFL Download Selector from the official Chrome Web Store or Microsoft Edge Add-ons listing, switch Channel to Production, set the published Extension ID, and repair registration.
                                     &#x0a;3. If Native Host test fails: ensure .NET 8 Runtime is installed and RFL.DownloadSelector.Host.exe matches the registered path.
                                 </TextBlock>
                             </StackPanel>
@@ -381,12 +420,12 @@
                                         <ComboBoxItem Content="Ask Every Time (Recommended)" Tag="AskEveryTime" />
                                         <ComboBoxItem Content="Free Download Manager (FDM)" Tag="Fdm" />
                                         <ComboBoxItem Content="Internet Download Manager (IDM)" Tag="Idm" />
-                                        <ComboBoxItem Content="Google Chrome Built-in" Tag="Chrome" />
+                                        <ComboBoxItem Content="Browser In-Build (Chrome / Edge)" Tag="Chrome" />
                                     </ComboBox>
                                 </Grid>
 
                                 <CheckBox x:Name="ChkAskEveryTime" Content="Always prompt me with the RFL Selector window for normal file downloads" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                <CheckBox x:Name="ChkAllowChromeFallback" Content="Offer Google Chrome fallback if the selected external downloader is unavailable" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <CheckBox x:Name="ChkAllowChromeFallback" Content="Offer built-in browser fallback (Chrome / Edge) if the selected external downloader is unavailable" Margin="0,4" Foreground="{DynamicResource TextPrimaryBrush}" />
                             </StackPanel>
                         </Border>
 
@@ -401,7 +440,7 @@
                                 </Grid>
                                 <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,6">
                                     All .torrent URLs and magnet: links are routed exclusively to Free Download Manager (FDM).
-                                    Routing torrents to IDM or silently falling back to Chrome is disabled.
+                                    Routing torrents to IDM or silently falling back to Chrome or Edge is disabled.
                                 </TextBlock>
                                 <TextBlock x:Name="PrefTorrentFdmStatusText" FontSize="12.5" FontWeight="SemiBold" />
                             </StackPanel>
@@ -501,7 +540,7 @@
                         <Border x:Name="DiagSummaryCard" Style="{DynamicResource CardBorderStyle}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="Live Diagnostic Snapshot" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,6" />
-                                <TextBlock x:Name="DiagReportText" Text="Click 'Run Diagnostics' to probe applications, Chrome Native Messaging, and privacy log state."
+                                <TextBlock x:Name="DiagReportText" Text="Click 'Run Diagnostics' to probe applications, Chrome &amp; Edge Native Messaging, and privacy log state."
                                            FontFamily="Consolas, monospace" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
@@ -603,14 +642,12 @@
                                 <Grid Grid.Row="0" Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="14" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="8" Padding="14,10" BorderBrush="#DCE3EC" BorderThickness="1">
                                         <Image Source="Assets/rfl-labs-logo.png" Height="58" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="→" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBlueBrush}"
-                                               VerticalAlignment="Center" Margin="14,0" />
                                     <Border Grid.Column="2" Background="#FFFFFF" CornerRadius="8" Padding="14,10" BorderBrush="#DCE3EC" BorderThickness="1">
                                         <Image Source="Assets/rfl-studios-logo.png" Height="58" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
                                     </Border>
@@ -634,12 +671,12 @@
                                 <Image Source="Assets/rfl-icon.png" Width="76" Height="76" Margin="0,0,18,0" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Top" />
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="RFL Download Selector" FontSize="20" FontWeight="Bold" />
-                                    <TextBlock Text="RFL Studios · RADIANFORGELABS" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlueBrush}" Margin="0,2,0,6" />
+                                    <TextBlock Text="RFL Studios · RadianForgeLabs" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlueBrush}" Margin="0,2,0,6" />
                                     <TextBlock x:Name="AboutVersionText" Text="Version 1.0.0 (Build 1000) · GPL-3.0-only" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                    <TextBlock Text="Copyright (c) 2026 RADIANFORGELABS / RFL Studios" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,10" />
+                                    <TextBlock Text="Copyright (c) 2026 RadianForgeLabs / RFL Studios" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,10" />
                                     <TextBlock TextWrapping="Wrap" FontSize="12.5" LineHeight="19" Foreground="{DynamicResource TextSecondaryBrush}">
-                                        RFL Download Selector connects Google Chrome directly to your installed external downloaders
-                                        (Free Download Manager, Internet Download Manager, yt-dlp + FFmpeg, and Chrome built-in download)
+                                        RFL Download Selector connects Google Chrome and Microsoft Edge directly to your installed external downloaders
+                                        (Free Download Manager, Internet Download Manager, yt-dlp + FFmpeg, and Chrome In-Build / Edge In-Build download)
                                         without manual URL copying, preserving exact filenames and enforcing mandatory torrent/magnet policy.
                                         RFL Download Selector is an independent browser integration product by RFL Studios and is distinct from RFL Downloader.
                                     </TextBlock>
@@ -672,10 +709,11 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="Organization &amp; Division:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
-                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="RADIANFORGELABS — RFL Studios" FontSize="12.5" FontWeight="SemiBold" Margin="0,4" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="RadianForgeLabs — RFL Studios" FontSize="12.5" FontWeight="SemiBold" Margin="0,4" />
 
                                     <TextBlock Grid.Row="1" Grid.Column="0" Text="Runtime &amp; Platform:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
                                     <TextBlock Grid.Row="1" Grid.Column="1" x:Name="AboutRuntimeText" Text=".NET 8 · Windows x64 WPF Desktop" FontSize="12.5" Margin="0,4" TextWrapping="Wrap" />
@@ -686,18 +724,21 @@
                                     <TextBlock Grid.Row="3" Grid.Column="0" Text="Native Messaging Host:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
                                     <TextBlock Grid.Row="3" Grid.Column="1" Text="com.rfl.download_selector (Protocol v2 stdio JSON)" FontSize="12.5" FontFamily="Consolas, monospace" Margin="0,4" />
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Supported Engines:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
-                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="Free Download Manager (Torrents/Magnets/Files), Internet Download Manager (COM/CLI), yt-dlp + FFmpeg + JS Runtime, Google Chrome"
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Supported Browsers:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="Google Chrome, Microsoft Edge (MV3 · Tested)" FontSize="12.5" FontWeight="SemiBold" Margin="0,4" TextWrapping="Wrap" />
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Supported Engines:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="Free Download Manager (Torrents/Magnets/Files), Internet Download Manager (COM/CLI), yt-dlp + FFmpeg + JS Runtime, Chrome In-Build &amp; Edge In-Build"
                                                FontSize="12.5" Margin="0,4" TextWrapping="Wrap" />
 
-                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Settings Location:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
-                                    <TextBlock Grid.Row="5" Grid.Column="1" x:Name="AboutConfigPathText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Settings Location:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="AboutConfigPathText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4" TextWrapping="Wrap" />
 
-                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Activity Logs Folder:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
-                                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="AboutLogsPathText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Activity Logs Folder:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="7" Grid.Column="1" x:Name="AboutLogsPathText" FontSize="12" FontFamily="Consolas, monospace" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4" TextWrapping="Wrap" />
 
-                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Privacy &amp; Security:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
-                                    <TextBlock Grid.Row="7" Grid.Column="1" Text="100% local execution, zero telemetry, automatic URL query/credential redaction, strict ArgumentList invocation (no shell injection)"
+                                    <TextBlock Grid.Row="8" Grid.Column="0" Text="Privacy &amp; Security:" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4" />
+                                    <TextBlock Grid.Row="8" Grid.Column="1" Text="100% local execution, zero telemetry, automatic URL query/credential redaction, strict ArgumentList invocation (no shell injection)"
                                                FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4" TextWrapping="Wrap" />
                                 </Grid>
                             </StackPanel>
@@ -708,7 +749,7 @@
                                 <TextBlock Text="External Software Ownership &amp; Licensing Notice" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <TextBlock TextWrapping="Wrap" FontSize="12.5" LineHeight="19" Foreground="{DynamicResource TextSecondaryBrush}">
                                     Original RFL Download Selector source code is licensed under GNU General Public License v3.0 only (GPL-3.0-only).
-                                    Free Download Manager (Softdeluxe), Internet Download Manager (Tonec Inc.), Google Chrome (Google LLC), yt-dlp, and FFmpeg remain independent external applications governed by their own respective licenses and terms. Users install proprietary download managers separately.
+                                    Free Download Manager (Softdeluxe), Internet Download Manager (Tonec Inc.), Google Chrome (Google LLC), Microsoft Edge (Microsoft Corporation), yt-dlp, and FFmpeg remain independent external applications governed by their own respective licenses and terms. Users install proprietary download managers separately.
                                 </TextBlock>
                             </StackPanel>
                         </Border>
@@ -722,7 +763,7 @@
                     BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="18,7">
                 <Grid>
                     <TextBlock x:Name="StatusBarText" Text="Ready." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock HorizontalAlignment="Right" Text="RADIANFORGELABS · RFL Studios · GPL-3.0-only" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock HorizontalAlignment="Right" Text="RadianForgeLabs · RFL Studios · GPL-3.0-only" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                 </Grid>
             </Border>
         </Grid>

@@ -364,6 +364,13 @@ body {
   flex-shrink: 0;
 }
 
+.chrome-logo.edge-logo {
+  background: linear-gradient(135deg, #0078d4, #0ea5e9);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
 .chrome-info {
   text-align: left;
 }

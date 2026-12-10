@@ -12,7 +12,7 @@
       <img src="icons/icon32.png" alt="RFL" class="brand-icon-img">
       <div class="brand-details">
         <h1 class="brand-title">RFL Download Selector</h1>
-        <span class="brand-subtitle">RADIANFORGELABS · RFL Studios</span>
+        <span class="brand-subtitle">RadianForgeLabs · RFL Studios</span>
       </div>
     </div>
     <a href="diagnostics.html" target="_blank" class="header-action-link" title="Open Diagnostics">Diagnostics</a>
@@ -42,11 +42,11 @@
       </div>
     </div>
 
-    <!-- Missing Windows Companion App Card (when Chrome Extension is installed alone) -->
+      <!-- Missing Windows Companion App Card (when Chrome/Edge Extension is installed alone) -->
     <section id="missingCompanionPanel" class="missing-fdm-card hidden">
       <strong class="missing-fdm-title">Windows Companion App Required</strong>
       <p class="missing-fdm-desc" id="missingCompanionDesc">
-        Only the Chrome extension is installed. Download and install the RFL Download Selector Windows app to connect FDM, IDM, and yt-dlp (you can still use Continue with Chrome below).
+        Only the browser extension is installed. Download and install the RFL Download Selector Windows app to connect FDM, IDM, and yt-dlp (you can still use the built-in browser downloader below).
       </p>
       <div class="missing-fdm-actions">
         <button type="button" id="btnDownloadCompanionApp" class="btn-primary-small">Download Windows App ↗</button>
@@ -59,7 +59,7 @@
     <section id="missingFdmPanel" class="missing-fdm-card hidden">
       <strong class="missing-fdm-title">Free Download Manager Required</strong>
       <p class="missing-fdm-desc">
-        Free Download Manager (FDM) is not installed or configured on this system. Torrents and magnet URIs are never sent to IDM or Chrome.
+        Free Download Manager (FDM) is not installed or configured on this system. Torrents and magnet URIs are never sent to IDM or browser built-in downloaders.
       </p>
       <div class="missing-fdm-actions">
         <button type="button" id="btnInstallFdm" class="btn-primary-small">Get FDM (Official) ↗</button>
@@ -94,16 +94,16 @@
         </button>
       </div>
 
-      <!-- Chrome Built-in Option (Right below FDM & IDM) -->
+      <!-- Chrome In-Build / Edge In-Build Option (Right below FDM & IDM) -->
       <button type="button" class="chrome-card" id="btnChrome">
         <div class="chrome-card-content">
-          <span class="chrome-logo">🌐</span>
+          <span class="chrome-logo" id="browserLogo">🌐</span>
           <div class="chrome-info">
-            <strong class="chrome-title">Continue with Chrome</strong>
+            <strong class="chrome-title" id="browserInBuildTitle">Chrome In-Build</strong>
             <span class="chrome-subtitle" id="chromeSubtitle">Safe built-in browser download</span>
           </div>
         </div>
-        <span class="badge badge-info">Built-in</span>
+        <span class="badge badge-info" id="browserInBuildBadge">Built-in</span>
       </button>
 
       <!-- Unified yt-dlp Media Downloader Card (Engine + Quality + Interactive combined) -->

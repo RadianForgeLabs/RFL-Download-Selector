@@ -975,7 +975,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }).catch(() => {});
 
           await removePendingItem(requestId);
-          return { ok: true, message: "Download proceeding with Chrome." };
+          return { ok: true, message: "Download proceeding with built-in browser." };
         } catch (error) {
           return { ok: false, error: `Failed to continue Chrome download: ${error.message}` };
         }

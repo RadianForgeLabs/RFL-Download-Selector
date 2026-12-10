@@ -299,7 +299,7 @@ public class DownloadRouter : IDownloadRouter
             _adapters.TryGetValue(AppKeys.Chrome, out var chromeAdapter);
             var chromeResult = chromeAdapter != null
                 ? await chromeAdapter.ExecuteHandoffAsync(BuildNativeRequest(request, AppKeys.Chrome), new ManagerInfo { AppKey = AppKeys.Chrome, Installed = true }, cancellationToken)
-                : new NativeMessageResponse { Ok = true, Launched = true, Manager = AppKeys.Chrome, Mechanism = "Chrome Built-in" };
+                : new NativeMessageResponse { Ok = true, Launched = true, Manager = AppKeys.Chrome, Mechanism = "Browser Built-in" };
 
             _activityLog.RecordRoutingEvent(requestType, request.Url, request.Filename, AppKeys.Chrome, chromeResult.Ok, "ChromeDownload", chromeResult.Mechanism);
             return new DownloadRouteDecision
@@ -312,7 +312,7 @@ public class DownloadRouter : IDownloadRouter
                 Mechanism = chromeResult.Mechanism,
                 AllowChromeFallback = true,
                 FfmpegAvailable = ffmpegAvailable,
-                Message = chromeResult.Message ?? "Proceeding with Chrome built-in download."
+                Message = chromeResult.Message ?? "Proceeding with built-in browser download."
             };
         }
 
@@ -350,7 +350,7 @@ public class DownloadRouter : IDownloadRouter
                 AllowChromeFallback = prefs.AllowChromeFallbackForNormal,
                 OfficialDownloadUrl = managerInfo?.OfficialUrl,
                 RecoveryAction = prefs.AllowChromeFallbackForNormal
-                    ? "Install the application, choose another manager, or fall back to Chrome."
+                    ? "Install the application, choose another manager, or fall back to built-in browser."
                     : "Install or configure the application in RFL Download Selector.",
                 Message = unavailableMsg
             };

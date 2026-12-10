@@ -14,11 +14,15 @@ $ErrorActionPreference = "SilentlyContinue"
 
 Write-Host "Uninstalling RFL Download Selector..." -ForegroundColor Yellow
 
-# 1. Remove RFL Native Messaging Registry entry
-$nmKey = "HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.rfl.download_selector"
-if (Test-Path $nmKey) {
-    Remove-Item -Path $nmKey -Recurse -Force
-    Write-Host "Removed Native Messaging host key." -ForegroundColor Green
+# 1. Remove RFL Native Messaging Registry entries (Chrome & Microsoft Edge)
+foreach ($nmKey in @(
+    "HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.rfl.download_selector",
+    "HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\com.rfl.download_selector"
+)) {
+    if (Test-Path $nmKey) {
+        Remove-Item -Path $nmKey -Recurse -Force
+        Write-Host "Removed Native Messaging host key: $nmKey" -ForegroundColor Green
+    }
 }
 
 # 2. Remove RFL Startup Run value if present

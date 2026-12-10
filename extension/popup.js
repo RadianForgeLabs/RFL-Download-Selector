@@ -11,6 +11,9 @@
   const btnOpenDesktopApp = document.getElementById("btnOpenDesktopApp");
   const missingCompanionBanner = document.getElementById("missingCompanionBanner");
   const btnDownloadDesktopApp = document.getElementById("btnDownloadDesktopApp");
+  const hostBrowser = typeof detectHostBrowser === "function"
+    ? detectHostBrowser()
+    : { key: "chrome", name: "Google Chrome", buttonTitle: "Chrome In-Build", popupButtonLabel: "Chrome In-Build" };
 
   function sendRuntime(message) {
     return new Promise(resolve => {
@@ -150,7 +153,8 @@
 
         const chromeBtn = document.createElement("button");
         chromeBtn.className = "btn-action-small";
-        chromeBtn.textContent = "Chrome";
+        chromeBtn.textContent = hostBrowser.popupButtonLabel || hostBrowser.buttonTitle;
+        chromeBtn.title = `Download using ${hostBrowser.buttonTitle}`;
         chromeBtn.addEventListener("click", async () => {
           chromeBtn.disabled = true;
           await sendRuntime({ type: "USE_CHROME", requestId: item.id });

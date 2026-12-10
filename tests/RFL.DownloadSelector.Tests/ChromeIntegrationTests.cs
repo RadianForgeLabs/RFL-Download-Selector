@@ -37,14 +37,29 @@ public class ChromeIntegrationTests : IDisposable
 
     private sealed class MockRegistryStore : IChromeRegistryStore
     {
-        public Dictionary<string, string> NativeHosts { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, string> ChromeNativeHosts { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, string> EdgeNativeHosts { get; } = new(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> ExtensionRegKeys { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-        public string? GetNativeHostManifestPath(string hostName) => NativeHosts.TryGetValue(hostName, out var v) ? v : null;
-        public void SetNativeHostManifestPath(string hostName, string manifestPath) => NativeHosts[hostName] = manifestPath;
-        public bool DeleteNativeHostKey(string hostName) => NativeHosts.Remove(hostName);
+        public string? GetNativeHostManifestPath(string hostName) => GetChromeNativeHostManifestPath(hostName) ?? GetEdgeNativeHostManifestPath(hostName);
+        public string? GetChromeNativeHostManifestPath(string hostName) => ChromeNativeHosts.TryGetValue(hostName, out var v) ? v : null;
+        public string? GetEdgeNativeHostManifestPath(string hostName) => EdgeNativeHosts.TryGetValue(hostName, out var v) ? v : null;
+
+        public void SetNativeHostManifestPath(string hostName, string manifestPath)
+        {
+            ChromeNativeHosts[hostName] = manifestPath;
+            EdgeNativeHosts[hostName] = manifestPath;
+        }
+
+        public bool DeleteNativeHostKey(string hostName)
+        {
+            bool r1 = ChromeNativeHosts.Remove(hostName);
+            bool r2 = EdgeNativeHosts.Remove(hostName);
+            return r1 || r2;
+        }
+
         public bool HasChromeExtensionRegistryKey(string extensionId) => ExtensionRegKeys.Contains(extensionId);
-        public bool HasNativeMessagingHostKey(string hostName) => NativeHosts.ContainsKey(hostName);
+        public bool HasNativeMessagingHostKey(string hostName) => ChromeNativeHosts.ContainsKey(hostName) || EdgeNativeHosts.ContainsKey(hostName);
     }
 
     [Fact]
@@ -97,12 +112,15 @@ public class ChromeIntegrationTests : IDisposable
     public void UninstallNativeHost_RemovesOnlyRflEntries_LeavesThirdPartyIntact()
     {
         var reg = new MockRegistryStore();
-        reg.NativeHosts["com.tonec.idm"] = @"C:\IDM\IDMMsgHost.json";
+        reg.ChromeNativeHosts["com.tonec.idm"] = @"C:\IDM\IDMMsgHost.json";
+        reg.EdgeNativeHosts["com.tonec.idm"] = @"C:\IDM\IDMMsgHost.json";
         var svc = new ChromeIntegrationService(new FakeSystemProbe(), reg, _userDataDir);
         var prefs = new UserPreferences { DevelopmentExtensionId = "necpkebhplaolkapnohkkdmncjoegdde" };
 
         svc.RegisterOrRepairNativeHost(prefs, _fakeHostExe, _manifestDir);
         Assert.True(reg.HasNativeMessagingHostKey(ProductMetadata.NativeHostName));
+        Assert.Contains(ProductMetadata.NativeHostName, reg.ChromeNativeHosts.Keys);
+        Assert.Contains(ProductMetadata.NativeHostName, reg.EdgeNativeHosts.Keys);
 
         var (ok, _) = svc.UninstallNativeHostRegistration(_manifestDir);
         Assert.True(ok);
@@ -168,5 +186,59 @@ public class ChromeIntegrationTests : IDisposable
         Assert.True(fdm.Detected);
         Assert.False(fdm.IsActiveConflict);
         Assert.Contains("Default", fdm.DisabledInProfiles);
+    }
+
+    [Fact]
+    public void EdgeSupport_DetectsEdgeConflicts_RflExtension_AndNativeHostStatus()
+    {
+        string edgeUserDataDir = Path.Combine(_tempRoot, "EdgeUserData");
+        Directory.CreateDirectory(Path.Combine(edgeUserDataDir, "Default"));
+
+        string rflExtId = "necpkebhplaolkapnohkkdmncjoegdde";
+        File.WriteAllText(Path.Combine(edgeUserDataDir, "Default", "Secure Preferences"), @"{
+            ""extensions"": {
+                ""settings"": {
+                    """ + rflExtId + @""": {
+                        ""disable_reasons"": [],
+                        ""manifest"": { ""version"": ""1.0.0"" },
+                        ""path"": ""D:\\Ext""
+                    },
+                    """ + ChromeIntegrationService.IdmEdgeExtensionId + @""": {
+                        ""disable_reasons"": [],
+                        ""manifest"": { ""version"": ""6.43.25"" }
+                    }
+                }
+            }
+        }");
+
+        var reg = new MockRegistryStore();
+        var svc = new ChromeIntegrationService(new FakeSystemProbe(), reg, _userDataDir, edgeUserDataDir);
+        var prefs = new UserPreferences
+        {
+            ActiveExtensionChannel = ExtensionChannel.Development,
+            DevelopmentExtensionId = rflExtId
+        };
+
+        var (regOk, _) = svc.RegisterOrRepairNativeHost(prefs, _fakeHostExe, _manifestDir);
+        Assert.True(regOk);
+
+        var nativeStatus = svc.InspectNativeHostRegistration(prefs, _fakeHostExe);
+        Assert.True(nativeStatus.ChromeRegistered);
+        Assert.True(nativeStatus.EdgeRegistered);
+        Assert.True(nativeStatus.IsHealthy);
+
+        var rflStatus = svc.InspectRflExtension(prefs, [], ["Default"]);
+        Assert.False(rflStatus.InstalledInChrome);
+        Assert.True(rflStatus.InstalledInEdge);
+        Assert.True(rflStatus.EnabledInEdgeDefaultProfile);
+        Assert.Equal("1.0.0", rflStatus.EdgeInstalledVersion);
+
+        var conflicts = svc.DetectConflicts(prefs, [], ["Default"]);
+        var idm = conflicts.First(c => c.Key == AppKeys.Idm);
+        Assert.True(idm.Detected);
+        Assert.True(idm.DetectedInEdge);
+        Assert.True(idm.IsActiveConflict);
+        Assert.Contains("Default", idm.EdgeEnabledProfiles);
+        Assert.Contains("Edge: Default", idm.EnabledInProfiles);
     }
 }

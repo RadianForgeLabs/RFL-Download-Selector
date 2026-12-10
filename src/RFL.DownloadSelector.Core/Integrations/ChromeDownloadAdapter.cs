@@ -46,8 +46,8 @@ public class ChromeDownloadAdapter : IDownloadManagerAdapter
             Ok = true,
             Launched = true,
             Manager = ManagerKey,
-            Mechanism = "Google Chrome Built-In Downloader",
-            Message = "Download approved for Google Chrome built-in handling."
+            Mechanism = "Browser Built-In Downloader (Chrome / Edge)",
+            Message = "Download approved for built-in browser handling."
         });
     }
 }

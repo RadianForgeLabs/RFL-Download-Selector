@@ -6,7 +6,7 @@
 
 #define MyAppName "RFL Download Selector"
 #define MyAppVersion "1.0.0"
-#define MyAppPublisher "RADIANFORGELABS — RFL Studios"
+#define MyAppPublisher "RadianForgeLabs — RFL Studios"
 #define MyAppExeName "RFL.DownloadSelector.exe"
 #define MyHostExeName "RFL.DownloadSelector.Host.exe"
 #define MyHostName "com.rfl.download_selector"
@@ -39,7 +39,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "chromeext"; Description: "Install / set up the RFL Chrome Extension in Google Chrome (bundled in installer)"; GroupDescription: "Browser Integration:"
+Name: "chromeext"; Description: "Install / set up the RFL Extension in Google Chrome / Microsoft Edge (bundled in installer)"; GroupDescription: "Browser Integration:"
 
 [Files]
 Source: "..\dist\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -49,8 +49,9 @@ Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Registry]
-; Point Chrome Native Messaging Host directly to the installed manifest JSON (written during post-install)
+; Point Chrome and Microsoft Edge Native Messaging Hosts directly to the installed manifest JSON
 Root: HKCU; Subkey: "Software\Google\Chrome\NativeMessagingHosts\{#MyHostName}"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyHostName}.json"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Microsoft\Edge\NativeMessagingHosts\{#MyHostName}"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyHostName}.json"; Flags: uninsdeletekey
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
@@ -82,7 +83,7 @@ begin
   Json :=
     '{' + #13#10 +
     '  "name": "{#MyHostName}",' + #13#10 +
-    '  "description": "RFL Download Selector Windows Native Messaging Host (RADIANFORGELABS / RFL Studios)",' + #13#10 +
+    '  "description": "RFL Download Selector Windows Native Messaging Host (RadianForgeLabs / RFL Studios)",' + #13#10 +
     '  "path": "' + HostExePath + '",' + #13#10 +
     '  "type": "stdio",' + #13#10 +
     '  "allowed_origins": [' + #13#10 +
@@ -112,15 +113,36 @@ begin
   end;
 end;
 
+function FindEdgeExecutable: string;
+var
+  Candidates: array[0..2] of string;
+  I: Integer;
+begin
+  Candidates[0] := ExpandConstant('{pf32}\Microsoft\Edge\Application\msedge.exe');
+  Candidates[1] := ExpandConstant('{pf}\Microsoft\Edge\Application\msedge.exe');
+  Candidates[2] := ExpandConstant('{localappdata}\Microsoft\Edge\Application\msedge.exe');
+  Result := '';
+  for I := 0 to 2 do
+  begin
+    if FileExists(Candidates[I]) then
+    begin
+      Result := Candidates[I];
+      Exit;
+    end;
+  end;
+end;
+
 procedure SetupBakedChromeExtension;
 var
   ChromeExe: string;
+  EdgeExe: string;
   ExtDir: string;
   ResultCode: Integer;
   StoreSubKey: string;
 begin
   ExtDir := ExpandConstant('{app}\extension');
   ChromeExe := FindChromeExecutable;
+  EdgeExe := FindEdgeExecutable;
 
   if '{#MyProdExtId}' <> '' then
   begin
@@ -136,15 +158,19 @@ begin
 
   if not WizardSilent then
   begin
-    if MsgBox('The RFL Chrome Extension files are bundled at:' + #13#10 + ExtDir + #13#10 + #13#10 +
-              'Because this build uses the local unpacked extension package, Chrome requires you to load it once:' + #13#10 +
-              '1. Enable "Developer mode" (top right on chrome://extensions)' + #13#10 +
+    if MsgBox('The RFL Browser Extension files (Chrome & Edge) are bundled at:' + #13#10 + ExtDir + #13#10 + #13#10 +
+              'To load the extension in Chrome or Microsoft Edge:' + #13#10 +
+              '1. Enable "Developer mode" on chrome://extensions or edge://extensions' + #13#10 +
               '2. Click "Load unpacked" and choose the extension folder' + #13#10 + #13#10 +
-              'Open Google Chrome Extensions page and the bundled extension folder now?', mbConfirmation, MB_YESNO) = IDYES then
+              'Open your browser extensions page and the bundled extension folder now?', mbConfirmation, MB_YESNO) = IDYES then
     begin
       if ChromeExe <> '' then
       begin
         Exec(ChromeExe, 'chrome://extensions', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+      end
+      else if EdgeExe <> '' then
+      begin
+        Exec(EdgeExe, 'edge://extensions', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
       end;
       Exec('explorer.exe', '"' + ExtDir + '"', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
     end;

@@ -16,24 +16,40 @@ public interface IChromeRegistryStore
     bool DeleteNativeHostKey(string hostName);
     bool HasChromeExtensionRegistryKey(string extensionId);
     bool HasNativeMessagingHostKey(string hostName);
+    string? GetChromeNativeHostManifestPath(string hostName) => GetNativeHostManifestPath(hostName);
+    string? GetEdgeNativeHostManifestPath(string hostName) => GetNativeHostManifestPath(hostName);
 }
 
 public sealed class WindowsChromeRegistryStore : IChromeRegistryStore
 {
     private const string NativeHostsBase = @"Software\Google\Chrome\NativeMessagingHosts";
+    private const string EdgeNativeHostsBase = @"Software\Microsoft\Edge\NativeMessagingHosts";
     private const string ChromeExtBase = @"Software\Google\Chrome\Extensions";
+    private const string EdgeExtBase = @"Software\Microsoft\Edge\Extensions";
 
     public string? GetNativeHostManifestPath(string hostName)
+        => GetChromeNativeHostManifestPath(hostName) ?? GetEdgeNativeHostManifestPath(hostName);
+
+    public string? GetChromeNativeHostManifestPath(string hostName)
+        => GetHostManifestFromBase(NativeHostsBase, hostName);
+
+    public string? GetEdgeNativeHostManifestPath(string hostName)
+        => GetHostManifestFromBase(EdgeNativeHostsBase, hostName);
+
+    private static string? GetHostManifestFromBase(string basePath, string hostName)
     {
         if (!OperatingSystem.IsWindows()) return null;
         try
         {
-            using var hkcu = Registry.CurrentUser.OpenSubKey($@"{NativeHostsBase}\{hostName}");
+            using var hkcu = Registry.CurrentUser.OpenSubKey($@"{basePath}\{hostName}");
             var v = hkcu?.GetValue(null)?.ToString();
             if (!string.IsNullOrWhiteSpace(v)) return v;
 
-            using var hklm = Registry.LocalMachine.OpenSubKey($@"{NativeHostsBase}\{hostName}");
-            return hklm?.GetValue(null)?.ToString();
+            using var hklm = Registry.LocalMachine.OpenSubKey($@"{basePath}\{hostName}");
+            v = hklm?.GetValue(null)?.ToString();
+            if (!string.IsNullOrWhiteSpace(v)) return v;
+
+            return null;
         }
         catch
         {
@@ -46,27 +62,33 @@ public sealed class WindowsChromeRegistryStore : IChromeRegistryStore
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Windows Registry is only supported on Windows.");
 
-        using var key = Registry.CurrentUser.CreateSubKey($@"{NativeHostsBase}\{hostName}", writable: true)
-                        ?? throw new InvalidOperationException("Unable to open HKCU NativeMessagingHosts registry key.");
-        key.SetValue(null, manifestPath, RegistryValueKind.String);
+        using var chromeKey = Registry.CurrentUser.CreateSubKey($@"{NativeHostsBase}\{hostName}", writable: true)
+                              ?? throw new InvalidOperationException("Unable to open HKCU Chrome NativeMessagingHosts registry key.");
+        chromeKey.SetValue(null, manifestPath, RegistryValueKind.String);
+
+        // Also register for Microsoft Edge Native Messaging support
+        using var edgeKey = Registry.CurrentUser.CreateSubKey($@"{EdgeNativeHostsBase}\{hostName}", writable: true);
+        edgeKey?.SetValue(null, manifestPath, RegistryValueKind.String);
     }
 
     public bool DeleteNativeHostKey(string hostName)
     {
         if (!OperatingSystem.IsWindows()) return false;
-        try
+        bool removed = false;
+        foreach (string basePath in new[] { NativeHostsBase, EdgeNativeHostsBase })
         {
-            using var parent = Registry.CurrentUser.OpenSubKey(NativeHostsBase, writable: true);
-            if (parent?.OpenSubKey(hostName) == null)
-                return false;
-
-            parent.DeleteSubKeyTree(hostName, throwOnMissingSubKey: false);
-            return true;
+            try
+            {
+                using var parent = Registry.CurrentUser.OpenSubKey(basePath, writable: true);
+                if (parent?.OpenSubKey(hostName) != null)
+                {
+                    parent.DeleteSubKeyTree(hostName, throwOnMissingSubKey: false);
+                    removed = true;
+                }
+            }
+            catch { }
         }
-        catch
-        {
-            return false;
-        }
+        return removed;
     }
 
     public bool HasChromeExtensionRegistryKey(string extensionId)
@@ -74,13 +96,17 @@ public sealed class WindowsChromeRegistryStore : IChromeRegistryStore
         if (!OperatingSystem.IsWindows()) return false;
         try
         {
-            using var hkcu = Registry.CurrentUser.OpenSubKey($@"{ChromeExtBase}\{extensionId}");
-            if (hkcu != null) return true;
-            using var hklm = Registry.LocalMachine.OpenSubKey($@"{ChromeExtBase}\{extensionId}");
-            if (hklm != null) return true;
-            using var hklmWow = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32)
-                .OpenSubKey($@"{ChromeExtBase}\{extensionId}");
-            return hklmWow != null;
+            foreach (string basePath in new[] { ChromeExtBase, EdgeExtBase })
+            {
+                using var hkcu = Registry.CurrentUser.OpenSubKey($@"{basePath}\{extensionId}");
+                if (hkcu != null) return true;
+                using var hklm = Registry.LocalMachine.OpenSubKey($@"{basePath}\{extensionId}");
+                if (hklm != null) return true;
+                using var hklmWow = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32)
+                    .OpenSubKey($@"{basePath}\{extensionId}");
+                if (hklmWow != null) return true;
+            }
+            return false;
         }
         catch
         {
@@ -97,17 +123,20 @@ public class ChromeIntegrationService
     public const string FdmPrimaryExtensionId = "ahmpjcflkgiildlgicmcieglgoilbfdp";
     public const string FdmSecondaryExtensionId = "mdfcjfioplkdchnhcpcobaheocanedjg";
     public const string IdmExtensionId = "ngpampappnmepgilojfohadhhmbhlaek";
+    public const string IdmEdgeExtensionId = "llbjbkhnmlidjebalopleeepgdfgcpec";
 
     private static readonly JsonSerializerOptions JsonIndented = new() { WriteIndented = true };
 
     private readonly ISystemProbe _probe;
     private readonly IChromeRegistryStore _registry;
     private readonly string _chromeUserDataDir;
+    private readonly string _edgeUserDataDir;
 
     public ChromeIntegrationService(
         ISystemProbe? probe = null,
         IChromeRegistryStore? registryStore = null,
-        string? customChromeUserDataDir = null)
+        string? customChromeUserDataDir = null,
+        string? customEdgeUserDataDir = null)
     {
         _probe = probe ?? new WindowsSystemProbe();
         _registry = registryStore ?? new WindowsChromeRegistryStore();
@@ -118,18 +147,27 @@ public class ChromeIntegrationService
                 "Google",
                 "Chrome",
                 "User Data");
+        _edgeUserDataDir = !string.IsNullOrWhiteSpace(customEdgeUserDataDir)
+            ? customEdgeUserDataDir
+            : Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Microsoft",
+                "Edge",
+                "User Data");
     }
 
     public ChromeIntegrationSnapshot GetIntegrationSnapshot(UserPreferences prefs, string? expectedHostExecutablePath = null)
     {
         var chrome = DetectChrome();
+        var edge = DetectEdge();
         var nativeHost = InspectNativeHostRegistration(prefs, expectedHostExecutablePath);
-        var conflicts = DetectConflicts(prefs, chrome.DiscoveredProfiles);
-        var rflStatus = InspectRflExtension(prefs, chrome.DiscoveredProfiles);
+        var conflicts = DetectConflicts(prefs, chrome.DiscoveredProfiles, edge.DiscoveredProfiles);
+        var rflStatus = InspectRflExtension(prefs, chrome.DiscoveredProfiles, edge.DiscoveredProfiles);
 
         return new ChromeIntegrationSnapshot
         {
             Chrome = chrome,
+            Edge = edge,
             NativeHost = nativeHost,
             RflExtension = rflStatus,
             Conflicts = conflicts
@@ -137,21 +175,26 @@ public class ChromeIntegrationService
     }
 
     public ChromeInstallationInfo DetectChrome()
-    {
-        var info = new ChromeInstallationInfo();
-        string? chromePath = FindChromeExecutable();
+        => DetectChromiumBrowser("Google Chrome", FindChromeExecutable(), _chromeUserDataDir);
 
-        if (!string.IsNullOrEmpty(chromePath) && _probe.FileExists(chromePath))
+    public ChromeInstallationInfo DetectEdge()
+        => DetectChromiumBrowser("Microsoft Edge", FindEdgeExecutable(), _edgeUserDataDir);
+
+    private ChromeInstallationInfo DetectChromiumBrowser(string browserName, string? executablePath, string userDataDir)
+    {
+        var info = new ChromeInstallationInfo { BrowserName = browserName };
+
+        if (!string.IsNullOrEmpty(executablePath) && _probe.FileExists(executablePath))
         {
             info.Installed = true;
-            info.ExecutablePath = chromePath;
-            var meta = _probe.GetFileMetadata(chromePath);
+            info.ExecutablePath = executablePath;
+            var meta = _probe.GetFileMetadata(executablePath);
             info.Version = meta.ProductVersion ?? meta.FileVersion;
         }
 
-        if (Directory.Exists(_chromeUserDataDir))
+        if (Directory.Exists(userDataDir))
         {
-            foreach (var dir in Directory.GetDirectories(_chromeUserDataDir))
+            foreach (var dir in Directory.GetDirectories(userDataDir))
             {
                 string name = Path.GetFileName(dir);
                 if (name.Equals("Default", StringComparison.OrdinalIgnoreCase) ||
@@ -172,11 +215,18 @@ public class ChromeIntegrationService
             ? $"chrome-extension://{expectedId}/"
             : null;
 
-        string? manifestPath = _registry.GetNativeHostManifestPath(ProductMetadata.NativeHostName);
+        string? chromeManifestPath = _registry.GetChromeNativeHostManifestPath(ProductMetadata.NativeHostName);
+        string? edgeManifestPath = _registry.GetEdgeNativeHostManifestPath(ProductMetadata.NativeHostName);
+        string? manifestPath = chromeManifestPath ?? edgeManifestPath ?? _registry.GetNativeHostManifestPath(ProductMetadata.NativeHostName);
+
         var status = new NativeHostRegistrationStatus
         {
+            ChromeRegistered = !string.IsNullOrWhiteSpace(chromeManifestPath),
+            EdgeRegistered = !string.IsNullOrWhiteSpace(edgeManifestPath),
+            ChromeRegisteredManifestPath = chromeManifestPath,
+            EdgeRegisteredManifestPath = edgeManifestPath,
             RegistryKeyExists = !string.IsNullOrWhiteSpace(manifestPath),
-            RegistryKeyPath = $@"HKCU\Software\Google\Chrome\NativeMessagingHosts\{ProductMetadata.NativeHostName}",
+            RegistryKeyPath = $@"HKCU\Software\{{Google\Chrome, Microsoft\Edge}}\NativeMessagingHosts\{ProductMetadata.NativeHostName}",
             RegisteredManifestPath = manifestPath
         };
 
@@ -238,9 +288,9 @@ public class ChromeIntegrationService
         if (!SecurityValidator.IsValidExtensionId(extId))
         {
             string channelName = prefs.ActiveExtensionChannel == ExtensionChannel.Production
-                ? "Production Chrome Web Store Extension ID"
+                ? "Production Store Extension ID"
                 : "Development Extension ID";
-            return (false, $"A valid 32-character Chrome Extension ID (lowercase a-p) is required for the active {channelName}.");
+            return (false, $"A valid 32-character Extension ID (lowercase a-p) is required for the active {channelName}.");
         }
 
         string? peErr = null;
@@ -260,7 +310,7 @@ public class ChromeIntegrationService
             var manifestPayload = new Dictionary<string, object>
             {
                 ["name"] = ProductMetadata.NativeHostName,
-                ["description"] = "RFL Download Selector Windows Native Messaging Host (RADIANFORGELABS / RFL Studios)",
+                ["description"] = "RFL Download Selector Windows Native Messaging Host (RadianForgeLabs / RFL Studios)",
                 ["path"] = fullExe,
                 ["type"] = "stdio",
                 ["allowed_origins"] = new[] { exactOrigin }
@@ -271,7 +321,7 @@ public class ChromeIntegrationService
 
             _registry.SetNativeHostManifestPath(ProductMetadata.NativeHostName, Path.GetFullPath(manifestPath));
 
-            return (true, $"Native Messaging host registered for {prefs.ActiveExtensionChannel} channel ({exactOrigin}).");
+            return (true, $"Native Messaging host registered for Chrome & Edge ({prefs.ActiveExtensionChannel} channel: {exactOrigin}).");
         }
         catch (Exception ex)
         {
@@ -369,36 +419,54 @@ public class ChromeIntegrationService
     }
 
     public List<ConflictExtensionInfo> DetectConflicts(UserPreferences prefs, IEnumerable<string> profiles)
+        => DetectConflictsCore(prefs, profiles, [], includeBrowserPrefix: false);
+
+    public List<ConflictExtensionInfo> DetectConflicts(UserPreferences prefs, IEnumerable<string> chromeProfiles, IEnumerable<string> edgeProfiles)
+        => DetectConflictsCore(prefs, chromeProfiles, edgeProfiles, includeBrowserPrefix: true);
+
+    private List<ConflictExtensionInfo> DetectConflictsCore(
+        UserPreferences prefs,
+        IEnumerable<string> chromeProfiles,
+        IEnumerable<string> edgeProfiles,
+        bool includeBrowserPrefix)
     {
         var list = new List<ConflictExtensionInfo>();
-        var profileList = profiles.ToList();
+        var chromeList = chromeProfiles.ToList();
+        var edgeList = edgeProfiles.ToList();
 
-        // 1. Free Download Manager Chrome Integration
+        // 1. Free Download Manager Browser Integration (Chrome & Edge)
         var fdmConflict = BuildConflictEntry(
             key: AppKeys.Fdm,
-            name: "Free Download Manager Chrome Extension",
+            name: "Free Download Manager Browser Extension",
             extensionIds: [FdmPrimaryExtensionId, FdmSecondaryExtensionId],
             nativeHostName: "org.freedownloadmanager.fdm5.cnh",
-            profiles: profileList,
+            chromeProfiles: chromeList,
+            edgeProfiles: edgeList,
+            includeBrowserPrefix: includeBrowserPrefix,
             prefs: prefs,
-            guidance: "Open chrome://extensions, locate 'Free Download Manager', and toggle it OFF (do not uninstall FDM desktop app). RFL will continue routing downloads and torrents to FDM safely.");
+            guidance: "Open chrome://extensions or edge://extensions, locate 'Free Download Manager', and toggle it OFF (do not uninstall FDM desktop app). RFL will continue routing downloads and torrents to FDM safely.");
         list.Add(fdmConflict);
 
-        // 2. Internet Download Manager Integration Module
+        // 2. Internet Download Manager Integration Module (Chrome & Edge)
         var idmConflict = BuildConflictEntry(
             key: AppKeys.Idm,
             name: "IDM Integration Module",
-            extensionIds: [IdmExtensionId],
+            extensionIds: [IdmExtensionId, IdmEdgeExtensionId],
             nativeHostName: "com.tonec.idm",
-            profiles: profileList,
+            chromeProfiles: chromeList,
+            edgeProfiles: edgeList,
+            includeBrowserPrefix: includeBrowserPrefix,
             prefs: prefs,
-            guidance: "Open chrome://extensions, locate 'IDM Integration Module', and toggle it OFF (keep IDM desktop app installed). This prevents IDM from stealing downloads before the RFL chooser opens.");
+            guidance: "Open chrome://extensions or edge://extensions, locate 'IDM Integration Module', and toggle it OFF (keep IDM desktop app installed). This prevents IDM from stealing downloads before the RFL chooser opens.");
         list.Add(idmConflict);
 
         return list;
     }
 
     public RflExtensionStatus InspectRflExtension(UserPreferences prefs, IEnumerable<string> profiles)
+        => InspectRflExtension(prefs, profiles, []);
+
+    public RflExtensionStatus InspectRflExtension(UserPreferences prefs, IEnumerable<string> chromeProfiles, IEnumerable<string> edgeProfiles)
     {
         string? activeId = GetActiveExtensionId(prefs);
         var status = new RflExtensionStatus
@@ -408,13 +476,16 @@ public class ChromeIntegrationService
 
         if (!SecurityValidator.IsValidExtensionId(activeId))
         {
-            status.StatusSummary = $"Invalid or unconfigured {prefs.ActiveExtensionChannel} extension ID";
+            string msg = $"Invalid or unconfigured {prefs.ActiveExtensionChannel} extension ID";
+            status.ChromeStatusSummary = msg;
+            status.EdgeStatusSummary = msg;
+            status.StatusSummary = msg;
             return status;
         }
 
-        foreach (string profile in profiles)
+        foreach (string profile in chromeProfiles)
         {
-            var probe = ProbeExtensionInProfile(profile, activeId!);
+            var probe = ProbeExtensionInProfile(_chromeUserDataDir, profile, activeId!);
             if (probe.Found)
             {
                 status.InstalledInChrome = true;
@@ -427,9 +498,45 @@ public class ChromeIntegrationService
             }
         }
 
-        status.StatusSummary = status.InstalledInChrome
-            ? $"Detected in Chrome (v{status.InstalledVersion ?? "unpacked"}){(status.EnabledInDefaultProfile ? " · Enabled" : "")}"
-            : "Not detected in local Chrome profiles";
+        foreach (string profile in edgeProfiles)
+        {
+            var probe = ProbeExtensionInProfile(_edgeUserDataDir, profile, activeId!);
+            if (probe.Found)
+            {
+                status.InstalledInEdge = true;
+                status.EdgeInstalledVersion ??= probe.Version;
+                status.EdgeInstallLocationPath ??= probe.Path;
+                if (profile.Equals("Default", StringComparison.OrdinalIgnoreCase) && probe.Enabled)
+                {
+                    status.EnabledInEdgeDefaultProfile = true;
+                }
+            }
+        }
+
+        status.ChromeStatusSummary = status.InstalledInChrome
+            ? $"Detected (v{status.InstalledVersion ?? "unpacked"}){(status.EnabledInDefaultProfile ? " · Enabled" : "")}"
+            : "Not detected in Chrome profiles";
+
+        status.EdgeStatusSummary = status.InstalledInEdge
+            ? $"Detected (v{status.EdgeInstalledVersion ?? "unpacked"}){(status.EnabledInEdgeDefaultProfile ? " · Enabled" : "")}"
+            : "Not detected in Edge profiles";
+
+        if (status.InstalledInChrome && status.InstalledInEdge)
+        {
+            status.StatusSummary = $"Chrome: v{status.InstalledVersion ?? "unpacked"} · Edge: v{status.EdgeInstalledVersion ?? "unpacked"}";
+        }
+        else if (status.InstalledInChrome)
+        {
+            status.StatusSummary = $"Chrome: Detected (v{status.InstalledVersion ?? "unpacked"}) · Edge: Not detected";
+        }
+        else if (status.InstalledInEdge)
+        {
+            status.StatusSummary = $"Chrome: Not detected · Edge: Detected (v{status.EdgeInstalledVersion ?? "unpacked"})";
+        }
+        else
+        {
+            status.StatusSummary = "Not detected in local Chrome or Edge profiles";
+        }
 
         return status;
     }
@@ -446,7 +553,9 @@ public class ChromeIntegrationService
         string name,
         string[] extensionIds,
         string nativeHostName,
-        List<string> profiles,
+        List<string> chromeProfiles,
+        List<string> edgeProfiles,
+        bool includeBrowserPrefix,
         UserPreferences prefs,
         string guidance)
     {
@@ -465,35 +574,11 @@ public class ChromeIntegrationService
         if (hasRegExt || hasNativeHost)
         {
             conflict.RegistryRegistered = true;
-            methods.Add(hasRegExt ? "Chrome Extension Registry" : "Native Messaging Host Registry");
+            methods.Add(hasRegExt ? "Browser Extension Registry" : "Native Messaging Host Registry");
         }
 
-        foreach (string profile in profiles)
-        {
-            foreach (string extId in extensionIds)
-            {
-                var p = ProbeExtensionInProfile(profile, extId);
-                if (!p.Found) continue;
-
-                conflict.Detected = true;
-                conflict.ExtensionId = extId;
-                conflict.DetectedVersion ??= p.Version;
-
-                if (p.Enabled)
-                {
-                    if (!conflict.EnabledInProfiles.Contains(profile))
-                        conflict.EnabledInProfiles.Add(profile);
-                }
-                else
-                {
-                    if (!conflict.DisabledInProfiles.Contains(profile))
-                        conflict.DisabledInProfiles.Add(profile);
-                }
-
-                if (!methods.Contains($"Chrome Profile ({profile})"))
-                    methods.Add($"Chrome Profile ({profile})");
-            }
-        }
+        ProbeConflictProfiles("Chrome", _chromeUserDataDir, chromeProfiles, extensionIds, includeBrowserPrefix, conflict, methods, isEdge: false);
+        ProbeConflictProfiles("Edge", _edgeUserDataDir, edgeProfiles, extensionIds, includeBrowserPrefix, conflict, methods, isEdge: true);
 
         // If present in registry/native host without profile folder confirmation, mark Detected so user can verify/confirm
         if (!conflict.Detected && hasRegExt)
@@ -505,9 +590,56 @@ public class ChromeIntegrationService
         return conflict;
     }
 
-    private (bool Found, bool Enabled, string? Version, string? Path) ProbeExtensionInProfile(string profileName, string extensionId)
+    private void ProbeConflictProfiles(
+        string browserLabel,
+        string userDataDir,
+        List<string> profiles,
+        string[] extensionIds,
+        bool includeBrowserPrefix,
+        ConflictExtensionInfo conflict,
+        List<string> methods,
+        bool isEdge)
     {
-        string profileDir = Path.Combine(_chromeUserDataDir, profileName);
+        foreach (string profile in profiles)
+        {
+            foreach (string extId in extensionIds)
+            {
+                var p = ProbeExtensionInProfile(userDataDir, profile, extId);
+                if (!p.Found) continue;
+
+                conflict.Detected = true;
+                if (isEdge) conflict.DetectedInEdge = true;
+                else conflict.DetectedInChrome = true;
+
+                conflict.ExtensionId = extId;
+                conflict.DetectedVersion ??= p.Version;
+
+                string displayProfile = includeBrowserPrefix ? $"{browserLabel}: {profile}" : profile;
+
+                if (p.Enabled)
+                {
+                    if (!conflict.EnabledInProfiles.Contains(displayProfile))
+                        conflict.EnabledInProfiles.Add(displayProfile);
+                    var browserList = isEdge ? conflict.EdgeEnabledProfiles : conflict.ChromeEnabledProfiles;
+                    if (!browserList.Contains(profile))
+                        browserList.Add(profile);
+                }
+                else
+                {
+                    if (!conflict.DisabledInProfiles.Contains(displayProfile))
+                        conflict.DisabledInProfiles.Add(displayProfile);
+                }
+
+                string methodTag = $"{browserLabel} Profile ({profile})";
+                if (!methods.Contains(methodTag))
+                    methods.Add(methodTag);
+            }
+        }
+    }
+
+    private static (bool Found, bool Enabled, string? Version, string? Path) ProbeExtensionInProfile(string userDataDir, string profileName, string extensionId)
+    {
+        string profileDir = Path.Combine(userDataDir, profileName);
         foreach (string prefFile in new[] { "Secure Preferences", "Preferences" })
         {
             string fullPath = Path.Combine(profileDir, prefFile);
@@ -570,18 +702,27 @@ public class ChromeIntegrationService
     }
 
     private string? FindChromeExecutable()
-    {
-        var appPath = _probe.GetRegistryValue(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe", "")
-                      ?? _probe.GetRegistryValue(RegistryHive.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe", "");
-        if (_probe.FileExists(appPath))
-            return appPath;
-
-        string[] candidates =
+        => FindBrowserExecutable("chrome.exe",
         [
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Google", "Chrome", "Application", "chrome.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Google", "Chrome", "Application", "chrome.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Google", "Chrome", "Application", "chrome.exe")
-        ];
+        ]);
+
+    private string? FindEdgeExecutable()
+        => FindBrowserExecutable("msedge.exe",
+        [
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft", "Edge", "Application", "msedge.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Edge", "Application", "msedge.exe")
+        ]);
+
+    private string? FindBrowserExecutable(string exeName, string[] candidates)
+    {
+        var appPath = _probe.GetRegistryValue(RegistryHive.LocalMachine, $@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{exeName}", "")
+                      ?? _probe.GetRegistryValue(RegistryHive.CurrentUser, $@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{exeName}", "");
+        if (_probe.FileExists(appPath))
+            return appPath;
 
         return candidates.FirstOrDefault(c => _probe.FileExists(c));
     }
